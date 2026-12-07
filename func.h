@@ -41,4 +41,15 @@ typedef struct{
     int tipo;
 }Registro;
 */
+
+void cadastrarUsuario(Usuario usuario);
+void cadastrarBrinquedo(Brinquedo brinquedo);
+void manifestarInteresse(Proposta proposta);
+void fazerNegociacao(Proposta proposta);
+void buscarOportunidade(Proposta proposta);
+void gerarCobranca(Emprestimo emprestimo);
+void gerarHistorico(Emprestimo emprestimo);
+void controlarEmprestimos(Emprestimo emprestimo);
+void gerarTabelaDisponibilidade(Brinquedo brinquedo);
+
 #endif // FUNC_H_INCLUDED
