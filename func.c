@@ -1,13 +1,60 @@
 #include "func.h"
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 
-void cadastrarUsuario(Usuario *usuario, int id) {
-    usuario->id = id;
-    printf("Seja bem vindo, para se cadastrar, favor informe;\nNome:\n");
-    fgets(usuario->nome, sizeof(usuario->nome), stdin);
-    printf("Senha:\n");
+int verificarNomeUsuario(FILE *usuarios, char *nomeDigitado){
+    char linha[100];
+    char nomeUsuario[50];
+
+    rewind(usuarios);
+    while(fgets(linha, sizeof(linha), usuarios) != NULL){
+        sscanf(linha, "%*d-%49[^-]", nomeUsuario);
+        
+        if(strcmp(nomeDigitado, nomeUsuario) == 0){
+            printf("Nome de usuario ja cadastrado!\n");
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void cadastrarUsuario(Usuario *usuario) {
+    // abre o arquivo com os dados dos usuarios
+    FILE *usuarios = fopen("dados/usuarios.txt", "a+");
+
+    // recebe os dados
+    usuario->id = 1;
+    printf("Seja bem vindo, para se cadastrar, favor informe;\n");
+
+    int verificacao = 1;
+    while (verificacao != 0){
+        printf("Nome usuario: ");
+        fgets(usuario->nomeUsuario, sizeof(usuario->nomeUsuario), stdin);
+        usuario->nomeUsuario[strcspn(usuario->nomeUsuario, "\n")] = '\0';
+        verificacao = verificarNomeUsuario(usuarios, usuario->nomeUsuario);
+    }
+
+    printf("Senha: ");
     fgets(usuario->senha, sizeof(usuario->senha), stdin);
+    usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
+
+
+    // verifica se a abertura deu certo
+    if (usuarios == NULL){
+        printf("Erro ao abrir arquivo!\n");
+        return;
+    }
+
+    // escreve os dados
+    fprintf(usuarios, "%d-%s-%s\n", 
+        usuario->id,
+        usuario->nomeUsuario,
+        usuario->senha
+    );
+
+    fclose(usuarios);
+ 
     printf("Usuario cadastrado com sucesso!\n");
 }
 
@@ -41,13 +88,13 @@ void manifestarInteresse(Proposta proposta) {
 void fazerNegociacao(Proposta *proposta) {
     printf("Para marcar o dia para fazer a negociacao, favor informe;\nPeriodo:\n");
     printf("Dia: ");
-    scanf("%d", &proposta.periodo.dia);
+    scanf("%d", &proposta->periodo.dia);
     printf("Mes: ");
-    scanf("%d", &proposta.periodo.mes);
+    scanf("%d", &proposta->periodo.mes);
     printf("Ano: ");
-    scanf("%d", &proposta.periodo.ano);
+    scanf("%d", &proposta->periodo.ano);
     printf("Local:\n");
-    fgets(proposta.local, sizeof(proposta.local), stdin);
+    fgets(proposta->local, sizeof(proposta->local), stdin);
     printf("Negociacao realizada com sucesso! Favor aguardar a resposta do proprietario.\n");
 }
 
