@@ -102,9 +102,14 @@ void loginUsuario(Usuario *usuario){
                 sscanf(linha, "%*d-%*49[^-]-%49s", senhaUsuario);
                 if(strcmp(usuario->senha, senhaUsuario) == 0){
                     printf("Usuario logado.");
+                    verificacao = 0;
                     break;
                 }
             }
+        }
+
+        if(verificacao==1){
+            printf("Usuario nao encontrado, tente novamente.\n");
         }
     }
 
