@@ -3,6 +3,24 @@
 #include <string.h>
 #include <stdlib.h>
 
+int gerarId(FILE *arquivo) {
+    char linha[100];
+    int id;
+    int maiorId = 0;
+
+    rewind(arquivo);
+
+    while (fgets(linha, sizeof(linha), arquivo) != NULL) {
+        if (sscanf(linha, "%d-", &id) == 1) {
+            if (id > maiorId) {
+                maiorId = id;
+            }
+        }
+    }
+
+    return maiorId + 1;
+}
+
 int verificarNomeUsuario(FILE *usuarios, char *nomeDigitado){
     char linha[100];
     char nomeUsuario[50];
@@ -24,7 +42,7 @@ void cadastrarUsuario(Usuario *usuario) {
     FILE *usuarios = fopen("dados/usuarios.txt", "a+");
 
     // recebe os dados
-    usuario->id = 1;
+    usuario->id = gerarId(usuarios);
     printf("Seja bem vindo, para se cadastrar, favor informe;\n");
 
     int verificacao = 1;
@@ -56,6 +74,40 @@ void cadastrarUsuario(Usuario *usuario) {
     fclose(usuarios);
  
     printf("Usuario cadastrado com sucesso!\n");
+}
+
+void loginUsuario(Usuario *usuario){
+    // abre o arquivo com os dados dos usuarios
+    FILE *usuarios = fopen("dados/usuarios.txt", "r");
+
+    int verificacao = 1;
+    while (verificacao != 0){
+        printf("Nome usuario: ");
+        fgets(usuario->nomeUsuario, sizeof(usuario->nomeUsuario), stdin);
+        usuario->nomeUsuario[strcspn(usuario->nomeUsuario, "\n")] = '\0';
+        
+        printf("Senha: ");
+        fgets(usuario->senha, sizeof(usuario->senha), stdin);
+        usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
+
+        char linha[100];
+        char nomeUsuario[50];
+        char senhaUsuario[50];
+
+        rewind(usuarios);
+        while(fgets(linha, sizeof(linha), usuarios) != NULL){
+            sscanf(linha, "%*d-%49[^-]", nomeUsuario);
+            
+            if(strcmp(usuario->nomeUsuario, nomeUsuario) == 0){ 
+                sscanf(linha, "%*d-%*49[^-]-%49s", senhaUsuario);
+                if(strcmp(usuario->senha, senhaUsuario) == 0){
+                    printf("Usuario logado.");
+                    break;
+                }
+            }
+        }
+    }
+
 }
 
 void cadastrarBrinquedo(Brinquedo brinquedo) {
