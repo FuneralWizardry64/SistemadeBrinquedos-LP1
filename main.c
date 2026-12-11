@@ -6,14 +6,15 @@ int main()
 {
     Usuario *usuarios = malloc(sizeof(Usuario) * 2);
     Proposta *propostas = malloc(sizeof(Proposta) * 2);
+    Emprestimo *emprestimos = malloc(sizeof(Emprestimo) * 2);
     Brinquedo *brinquedos = malloc(sizeof(Brinquedo) * 2);
 
     Usuario usuario_ativo;
     char entrada[10];
     int escolha, inativo;
-    inativo = 0;
+    inativo = 1;
     escolha = 0;
-    while (!inativo) {//sistema em loop até o usuario ficar ativo
+    while (inativo) {//sistema em loop até o usuario ficar ativo
         printf("Bem vindo ao sistema de troca de brinquedos!\n");
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
         printf("--------------------------------------\n");

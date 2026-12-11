@@ -115,7 +115,6 @@ int loginUsuario(Usuario *usuario){
                     fgets(usuario->senha, sizeof(usuario->senha), stdin);//faz verificação da senha até que seja digitada corretamente
                     usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
                 } while (strcmp(usuario->senha, senhaUsuario) != 0);        
-                printf("Usuario logado.\n");
                 verificacao = 0;
                 break;   
             }
@@ -175,4 +174,16 @@ void buscarOportunidade(Proposta proposta) {
 
 void gerarCobranca(Emprestimo emprestimo) {
     
+}
+
+void gerarHistorico(Emprestimo emprestimo){
+    printf("a00");
+}
+
+void controlarEmprestimos(Emprestimo emprestimo){
+    printf("a00");
+}
+
+void gerarTabelaDisponibilidade(Brinquedo brinquedo){
+    printf("a00");
 }
