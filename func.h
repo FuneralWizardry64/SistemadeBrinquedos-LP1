@@ -44,7 +44,7 @@ typedef struct{
 */
 
 void cadastrarUsuario(Usuario *usuario);
-void loginUsuario(Usuario *usuario);
+int loginUsuario(Usuario *usuario);
 void cadastrarBrinquedo(Brinquedo brinquedo);
 void manifestarInteresse(Proposta proposta);
 void fazerNegociacao(Proposta *proposta);

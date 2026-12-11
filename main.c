@@ -10,12 +10,13 @@ int main()
 
     Usuario usuario_ativo;
     char entrada[10];
-    int escolha;
-    while (escolha != 1 && escolha != 2){//sistema em loop até o usuario decidir sair
+    int escolha, inativo;
+    inativo = 0;
+    escolha = 0;
+    while (!inativo) {//sistema em loop até o usuario ficar ativo
         printf("Bem vindo ao sistema de troca de brinquedos!\n");
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
         printf("--------------------------------------\n");
-        printf("[0] SAIR\n");
         printf("[1] FAZER LOGIN\n");
         printf("[2] NOVO USUARIO\n");
         printf("Selecione uma opcao: ");
@@ -25,10 +26,62 @@ int main()
         
         switch (escolha) {
             case 1:
-                loginUsuario(&usuario_ativo);
+                inativo = loginUsuario(&usuario_ativo);//loginUsuario agora retorna um inteiro, 0 para sucesso e 1 para falha
                 break;
             case 2:
                 cadastrarUsuario(&usuario_ativo);
+                break;
+            default:
+                printf("Opcao invalida!\n");
+                break;
+        }
+    }
+    int ativo = 1;
+    while (ativo) {
+        printf("Usuario logado: %s\n", usuario_ativo.nomeUsuario);
+        printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
+        printf("--------------------------------------\n");
+        printf("[1] CADASTRAR BRINQUEDO\n");
+        printf("[2] MANIFESTAR INTERESSE EM UM BRINQUEDO\n");
+        printf("[3] FAZER NEGOCIACAO\n");
+        printf("[4] BUSCAR OPORTUNIDADE\n");
+        printf("[5] GERAR COBRANCA\n");
+        printf("[6] GERAR HISTORICO DE EMPRESTIMOS\n");
+        printf("[7] CONTROLAR EMPRESTIMOS\n");
+        printf("[8] GERAR TABELA DE DISPONIBILIDADE DE UM BRINQUEDO\n");
+        printf("[9] SAIR DO SISTEMA\n");
+        printf("Selecione uma opcao: ");
+        fgets(entrada, sizeof(entrada), stdin);
+        escolha = atoi(entrada);
+        printf("--------------------------------------\n");
+
+        switch (escolha) {//verificar coerencia do switch case
+            case 1:
+                cadastrarBrinquedo(*brinquedos);
+                break;
+            case 2:
+                manifestarInteresse(*propostas);
+                break;
+            case 3:
+                fazerNegociacao(propostas);
+                break;
+            case 4:
+                buscarOportunidade(*propostas);
+                break;
+            case 5:
+                gerarCobranca(*emprestimos);
+                break;
+            case 6:
+                gerarHistorico(*emprestimos);
+                break;
+            case 7:
+                controlarEmprestimos(*emprestimos);
+                break;
+            case 8:
+                gerarTabelaDisponibilidade(*brinquedos);
+                break;
+            case 9:
+                ativo = 0;
                 break;
             default:
                 printf("Opcao invalida!\n");

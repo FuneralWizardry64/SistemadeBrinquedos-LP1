@@ -76,12 +76,12 @@ void cadastrarUsuario(Usuario *usuario) {
     printf("Usuario cadastrado com sucesso!\n");
 }
 
-void loginUsuario(Usuario *usuario){
+int loginUsuario(Usuario *usuario){
     // abre o arquivo com os dados dos usuarios
     FILE *usuarios = fopen("dados/usuarios.txt", "r");
     if (usuarios == NULL){
         printf("Erro no sistema! Favor tentar mais tarde.\n");
-        return;
+        return 1;
     }
 
     int verificacao = 1;
@@ -126,6 +126,7 @@ void loginUsuario(Usuario *usuario){
         }
     }
     fclose(usuarios);
+    return 0;
 }
 
 void cadastrarBrinquedo(Brinquedo brinquedo) {
