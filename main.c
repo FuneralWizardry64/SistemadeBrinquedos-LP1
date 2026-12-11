@@ -11,23 +11,29 @@ int main()
     Usuario usuario_ativo;
     char entrada[10];
     int escolha;
-    
-    printf("--------------------------------------\n");
-    printf("[1] FAZER LOGIN\n");
-    printf("[2] NOVO USUARIO\n");
-    printf("Selecione uma opcao: ");
-    fgets(entrada, sizeof(entrada), stdin);
-    escolha = atoi(entrada);
-    printf("--------------------------------------\n");
-    
-    if(escolha == 1){
-        loginUsuario(&usuario_ativo);
-    }else if (escolha == 2){
-        Usuario usuario_novo;
-        cadastrarUsuario(&usuario_novo);
-    }else{
-        printf("Opcao invalida!\n");
+    while (escolha != 1 && escolha != 2){//sistema em loop até o usuario decidir sair
+        printf("Bem vindo ao sistema de troca de brinquedos!\n");
+        printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
+        printf("--------------------------------------\n");
+        printf("[0] SAIR\n");
+        printf("[1] FAZER LOGIN\n");
+        printf("[2] NOVO USUARIO\n");
+        printf("Selecione uma opcao: ");
+        fgets(entrada, sizeof(entrada), stdin);
+        escolha = atoi(entrada);
+        printf("--------------------------------------\n");
+        
+        switch (escolha) {
+            case 1:
+                loginUsuario(&usuario_ativo);
+                break;
+            case 2:
+                cadastrarUsuario(&usuario_ativo);
+                break;
+            default:
+                printf("Opcao invalida!\n");
+                break;
+        }
     }
-
     return 0;
 }

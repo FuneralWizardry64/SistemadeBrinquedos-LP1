@@ -79,32 +79,45 @@ void cadastrarUsuario(Usuario *usuario) {
 void loginUsuario(Usuario *usuario){
     // abre o arquivo com os dados dos usuarios
     FILE *usuarios = fopen("dados/usuarios.txt", "r");
+    if (usuarios == NULL){
+        printf("Erro no sistema! Favor tentar mais tarde.\n");
+        return;
+    }
 
     int verificacao = 1;
     while (verificacao != 0){
+        rewind(usuarios);
         printf("Nome usuario: ");
         fgets(usuario->nomeUsuario, sizeof(usuario->nomeUsuario), stdin);
         usuario->nomeUsuario[strcspn(usuario->nomeUsuario, "\n")] = '\0';
         
-        printf("Senha: ");
-        fgets(usuario->senha, sizeof(usuario->senha), stdin);
-        usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
-
         char linha[100];
         char nomeUsuario[50];
         char senhaUsuario[50];
 
-        rewind(usuarios);
         while(fgets(linha, sizeof(linha), usuarios) != NULL){
-            sscanf(linha, "%*d-%49[^-]", nomeUsuario);
-            
+            sscanf(linha, "%*d-%49[^-]", nomeUsuario);//recomendavel adicionar verificaçoes em todos os sscanf e fgets
+             
             if(strcmp(usuario->nomeUsuario, nomeUsuario) == 0){ 
                 sscanf(linha, "%*d-%*49[^-]-%49s", senhaUsuario);
-                if(strcmp(usuario->senha, senhaUsuario) == 0){
-                    printf("Usuario logado.");
+
+                printf("Senha: ");
+                fgets(usuario->senha, sizeof(usuario->senha), stdin);//faz primeira verificação da senha
+                usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
+                if (strcmp(usuario->senha, senhaUsuario) == 0){
+                    printf("Usuario logado.\n");
                     verificacao = 0;
                     break;
-                }
+                }//primeiro caso separado dos demais por questões estéticas do printf
+
+                do {
+                    printf("Senha incorreta! Favor tentar novamente: ");
+                    fgets(usuario->senha, sizeof(usuario->senha), stdin);//faz verificação da senha até que seja digitada corretamente
+                    usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
+                } while (strcmp(usuario->senha, senhaUsuario) != 0);        
+                printf("Usuario logado.\n");
+                verificacao = 0;
+                break;   
             }
         }
 
@@ -112,7 +125,7 @@ void loginUsuario(Usuario *usuario){
             printf("Usuario nao encontrado, tente novamente.\n");
         }
     }
-
+    fclose(usuarios);
 }
 
 void cadastrarBrinquedo(Brinquedo brinquedo) {
