@@ -3,10 +3,10 @@
 
 typedef struct{
     int id;
-    int id_usuario;
+    int idUsuario;
     char nome[50];
     char descricao[200];
-    char foto[75];//caminho da foto, nao sei como seria implementar isso
+    char foto[75];// caminho da foto, nao sei como seria implementar isso
     char condicao[50];
     int situacao;
 }Brinquedo;
@@ -45,7 +45,7 @@ typedef struct{
 
 void cadastrarUsuario(Usuario *usuario);
 int loginUsuario(Usuario *usuario);
-void cadastrarBrinquedo(Brinquedo brinquedo);
+int cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario);
 void manifestarInteresse(Proposta proposta);
 void fazerNegociacao(Proposta *proposta);
 void buscarOportunidade(Proposta proposta);

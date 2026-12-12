@@ -58,7 +58,7 @@ int main()
 
         switch (escolha) {//verificar coerencia do switch case
             case 1:
-                cadastrarBrinquedo(*brinquedos);
+                cadastrarBrinquedo(*brinquedos, usuario_ativo);
                 break;
             case 2:
                 manifestarInteresse(*propostas);

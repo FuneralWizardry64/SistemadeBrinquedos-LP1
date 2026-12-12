@@ -105,7 +105,7 @@ int loginUsuario(Usuario *usuario){
                 fgets(usuario->senha, sizeof(usuario->senha), stdin);//faz primeira verificação da senha
                 usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
                 if (strcmp(usuario->senha, senhaUsuario) == 0){
-                    printf("Usuario logado.\n");
+                    sscanf(linha, "%d-", &usuario->id);
                     verificacao = 0;
                     break;
                 }//primeiro caso separado dos demais por questões estéticas do printf
@@ -128,18 +128,54 @@ int loginUsuario(Usuario *usuario){
     return 0;
 }
 
-void cadastrarBrinquedo(Brinquedo brinquedo) {
-    printf("Para registrar o brinquedo, favor informe;\nNome:\n");
+int cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario) {
+    // abri o arquivo brinquedos.txt
+    FILE *brinquedos = fopen("dados/brinquedos.txt", "a+");
+    if (brinquedos == NULL){
+        printf("Erro no sistema! Favor tentar mais tarde.\n");
+        return 1;
+    }
+    brinquedo.id = gerarId(brinquedos);
+
+    // entrada de dados
+    printf("Para registrar o brinquedo, favor informe;\nNome: ");
     fgets(brinquedo.nome, sizeof(brinquedo.nome), stdin);
-    printf("Descricao:\n");
+    brinquedo.nome[strcspn(brinquedo.nome, "\n")] = '\0';
+    
+    printf("Descricao: ");
     fgets(brinquedo.descricao, sizeof(brinquedo.descricao), stdin);
-    printf("Foto(link):\n");
+    brinquedo.descricao[strcspn(brinquedo.descricao, "\n")] = '\0';
+    
+    printf("Foto(link): ");
     fgets(brinquedo.foto, sizeof(brinquedo.foto), stdin);
-    printf("Condicao:\n");
+    brinquedo.foto[strcspn(brinquedo.foto, "\n")] = '\0';
+    
+    printf("Condicao: ");
     fgets(brinquedo.condicao, sizeof(brinquedo.condicao), stdin);
-    printf("Situacao:\n");
-    scanf("%d", &brinquedo.situacao);
+    brinquedo.condicao[strcspn(brinquedo.condicao, "\n")] = '\0';
+    
+    char entrada[50];
+    printf("Situacao: ");
+    fgets(entrada, sizeof(entrada), stdin);
+    brinquedo.situacao = (int)strtol(entrada, NULL, 10);
+    // scanf("%d", &brinquedo.situacao);
+
+    brinquedo.idUsuario = usuario.id;
+
+    // escreve os dados
+    fprintf(brinquedos, "%d-%d-%s-%s-%s-%s-%d\n", 
+        brinquedo.id,
+        brinquedo.idUsuario,
+        brinquedo.nome,
+        brinquedo.descricao,
+        brinquedo.foto,
+        brinquedo.condicao,
+        brinquedo.situacao
+    );
+
     printf("Brinquedo cadastrado com sucesso!\n");
+
+    fclose(brinquedos);
 }
 
 void manifestarInteresse(Proposta proposta) {
@@ -177,13 +213,13 @@ void gerarCobranca(Emprestimo emprestimo) {
 }
 
 void gerarHistorico(Emprestimo emprestimo){
-    printf("a00");
+    printf("Essa função ainda não foi feita.");
 }
 
 void controlarEmprestimos(Emprestimo emprestimo){
-    printf("a00");
+    printf("Essa função ainda não foi feita.");
 }
 
 void gerarTabelaDisponibilidade(Brinquedo brinquedo){
-    printf("a00");
+    printf("Essa função ainda não foi feita.");
 }
