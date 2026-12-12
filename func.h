@@ -17,7 +17,7 @@ typedef struct{
     int id;
     char nomeUsuario[50];   
     char senha[20];
-    int brinquedosCadastrados[50];
+    //removido o ids do brinquedo no pai, se quiser saber os brinquedos que cada pai tem, basta buscar no idUsuario de brinquedo
 }Usuario;
 
 typedef struct{
@@ -28,23 +28,36 @@ typedef struct{
 
 typedef struct{
     Data periodo;
+    int id;
+    int idBrinquedo;
+    int idInteressado;
     char local[75];
+    int status;
 }Proposta;
 
 typedef struct{
+    int id;
+    int idProposta;
     Data dataInicio;
+    Data dataPrevista;
     Data dataDevolucao;
+    int devolvido;
     int diasAtraso;
+    double valorCobrança;
 }Emprestimo;
 
-/*
+
 typedef struct{
     int id;
-    double valorProporcional;
-    Data cadastro;
     int tipo;
+    int idUsuario;
+    int idBrinquedo;
+
+   // double valorProporcional;
+    Data cadastro;
+    int valor;
 }Registro;
-*/
+
 
 void cadastrarUsuario(Usuario *usuario);
 bool loginUsuario(Usuario *usuario);
