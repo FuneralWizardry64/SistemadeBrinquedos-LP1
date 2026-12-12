@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 int gerarId(FILE *arquivo) {
     char linha[100];
@@ -21,7 +22,7 @@ int gerarId(FILE *arquivo) {
     return maiorId + 1;
 }
 
-int verificarNomeUsuario(FILE *usuarios, char *nomeDigitado){
+bool verificarNomeUsuario(FILE *usuarios, char *nomeDigitado){
     char linha[100];
     char nomeUsuario[50];
 
@@ -31,10 +32,10 @@ int verificarNomeUsuario(FILE *usuarios, char *nomeDigitado){
         
         if(strcmp(nomeDigitado, nomeUsuario) == 0){
             printf("Nome de usuario ja cadastrado!\n");
-            return 1;
+            return false;
         }
     }
-    return 0;
+    return true;
 }
 
 void cadastrarUsuario(Usuario *usuario) {
@@ -45,13 +46,11 @@ void cadastrarUsuario(Usuario *usuario) {
     usuario->id = gerarId(usuarios);
     printf("Seja bem vindo, para se cadastrar, favor informe;\n");
 
-    int verificacao = 1;
-    while (verificacao != 0){
+    do{
         printf("Nome usuario: ");
         fgets(usuario->nomeUsuario, sizeof(usuario->nomeUsuario), stdin);
-        usuario->nomeUsuario[strcspn(usuario->nomeUsuario, "\n")] = '\0';
-        verificacao = verificarNomeUsuario(usuarios, usuario->nomeUsuario);
-    }
+        usuario->nomeUsuario[strcspn(usuario->nomeUsuario, "\n")] = '\0'; 
+    } while (!verificarNomeUsuario(usuarios, usuario->nomeUsuario));
 
     printf("Senha: ");
     fgets(usuario->senha, sizeof(usuario->senha), stdin);
@@ -76,12 +75,12 @@ void cadastrarUsuario(Usuario *usuario) {
     printf("Usuario cadastrado com sucesso!\n");
 }
 
-int loginUsuario(Usuario *usuario){
+bool loginUsuario(Usuario *usuario){
     // abre o arquivo com os dados dos usuarios
     FILE *usuarios = fopen("dados/usuarios.txt", "r");
     if (usuarios == NULL){
         printf("Erro no sistema! Favor tentar mais tarde.\n");
-        return 1;
+        return false;
     }
 
     int verificacao = 1;
@@ -125,15 +124,15 @@ int loginUsuario(Usuario *usuario){
         }
     }
     fclose(usuarios);
-    return 0;
+    return true;
 }
 
-int cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario) {
+bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario) {
     // abri o arquivo brinquedos.txt
     FILE *brinquedos = fopen("dados/brinquedos.txt", "a+");
     if (brinquedos == NULL){
         printf("Erro no sistema! Favor tentar mais tarde.\n");
-        return 1;
+        return false;
     }
     brinquedo.id = gerarId(brinquedos);
 
@@ -176,6 +175,7 @@ int cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario) {
     printf("Brinquedo cadastrado com sucesso!\n");
 
     fclose(brinquedos);
+    return true;
 }
 
 void manifestarInteresse(Proposta proposta) {

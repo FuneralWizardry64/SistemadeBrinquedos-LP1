@@ -11,10 +11,10 @@ int main()
 
     Usuario usuario_ativo;
     char entrada[10];
-    int escolha, inativo;
-    inativo = 1;
+    int escolha;
+    bool ativo = false;
     escolha = 0;
-    while (inativo) {//sistema em loop até o usuario ficar ativo
+    while (!ativo) {//sistema em loop até o usuario ficar ativo
         printf("Bem vindo ao sistema de troca de brinquedos!\n");
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
         printf("--------------------------------------\n");
@@ -27,7 +27,7 @@ int main()
         
         switch (escolha) {
             case 1:
-                inativo = loginUsuario(&usuario_ativo);//loginUsuario agora retorna um inteiro, 0 para sucesso e 1 para falha
+                ativo = loginUsuario(&usuario_ativo);//loginUsuario agora retorna um inteiro, 0 para sucesso e 1 para falha
                 break;
             case 2:
                 cadastrarUsuario(&usuario_ativo);
@@ -37,7 +37,6 @@ int main()
                 break;
         }
     }
-    int ativo = 1;
     while (ativo) {
         printf("Usuario logado: %s\n", usuario_ativo.nomeUsuario);
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
@@ -82,7 +81,7 @@ int main()
                 gerarTabelaDisponibilidade(*brinquedos);
                 break;
             case 9:
-                ativo = 0;
+                ativo = false;
                 break;
             default:
                 printf("Opcao invalida!\n");
