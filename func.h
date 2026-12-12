@@ -28,7 +28,7 @@ typedef struct{
     char descricao[200];
     char foto[75];// caminho da foto, nao sei como seria implementar isso
     char condicao[50];
-    bool emprestado;
+    int situacao;
 }Brinquedo;
 
 typedef struct{
@@ -61,7 +61,7 @@ typedef struct{
     Data dataDevolucao;
     int devolvido;
     int diasAtraso;
-    double valorCobrança;
+    double valorCobranca;
 }Emprestimo;
 
 
@@ -73,7 +73,7 @@ typedef struct{
 
    // double valorProporcional;
     Data cadastro;
-    int valor;
+    double valor;
 }Registro;
 
 

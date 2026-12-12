@@ -158,7 +158,7 @@ bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario, int n_brinquedos) 
     fgets(brinquedo.condicao, sizeof(brinquedo.condicao), stdin);
     brinquedo.condicao[strcspn(brinquedo.condicao, "\n")] = '\0';
     
-    brinquedo.emprestado = false;
+    brinquedo.situacao = 1;
     // scanf("%d", &brinquedo.situacao);
 
     brinquedo.idUsuario = usuario.id;
@@ -171,9 +171,9 @@ bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario, int n_brinquedos) 
         brinquedo.descricao,
         brinquedo.foto,
         brinquedo.condicao,
-        brinquedo.emprestado
+        brinquedo.situacao
     );
-    usuario.brinquedosCadastrados[n_brinquedos] = brinquedo.id;
+   // usuario.brinquedosCadastrados[n_brinquedos] = brinquedo.id;
 
     printf("Brinquedo cadastrado com sucesso!\n");
 
