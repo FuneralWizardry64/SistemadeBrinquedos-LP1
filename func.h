@@ -1,6 +1,8 @@
 #ifndef FUNC_H_INCLUDED
 #define FUNC_H_INCLUDED
 
+#include <stdbool.h>
+
 typedef struct{
     int id;
     int idUsuario;
@@ -13,8 +15,9 @@ typedef struct{
 
 typedef struct{
     int id;
-    char nomeUsuario[50];
+    char nomeUsuario[50];   
     char senha[20];
+    int brinquedosCadastrados[50];
 }Usuario;
 
 typedef struct{
@@ -44,8 +47,8 @@ typedef struct{
 */
 
 void cadastrarUsuario(Usuario *usuario);
-int loginUsuario(Usuario *usuario);
-int cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario);
+bool loginUsuario(Usuario *usuario);
+bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario);
 void manifestarInteresse(Proposta proposta);
 void fazerNegociacao(Proposta *proposta);
 void buscarOportunidade(Proposta proposta);

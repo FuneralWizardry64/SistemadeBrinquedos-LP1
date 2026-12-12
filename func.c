@@ -205,11 +205,11 @@ void fazerNegociacao(Proposta *proposta) {
 }
 
 void buscarOportunidade(Proposta proposta) {
-    
+    printf("Essa função ainda não foi feita.");
 }
 
 void gerarCobranca(Emprestimo emprestimo) {
-    
+    printf("Essa função ainda não foi feita.");
 }
 
 void gerarHistorico(Emprestimo emprestimo){

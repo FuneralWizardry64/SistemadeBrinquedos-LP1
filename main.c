@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include "func.h"
 
 int main()
 {
-    Usuario *usuarios = malloc(sizeof(Usuario) * 2);
     Proposta *propostas = malloc(sizeof(Proposta) * 2);
     Emprestimo *emprestimos = malloc(sizeof(Emprestimo) * 2);
     Brinquedo *brinquedos = malloc(sizeof(Brinquedo) * 2);
