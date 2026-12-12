@@ -38,9 +38,13 @@ bool verificarNomeUsuario(FILE *usuarios, char *nomeDigitado){
     return true;
 }
 
-void cadastrarUsuario(Usuario *usuario) {
+bool cadastrarUsuario(Usuario *usuario) {
     // abre o arquivo com os dados dos usuarios
     FILE *usuarios = fopen("dados/usuarios.txt", "a+");
+    if (usuarios == NULL){
+        printf("Erro no sistema! Favor tentar mais tarde.\n");
+        return false;
+    }
 
     // recebe os dados
     usuario->id = gerarId(usuarios);
@@ -60,7 +64,7 @@ void cadastrarUsuario(Usuario *usuario) {
     // verifica se a abertura deu certo
     if (usuarios == NULL){
         printf("Erro ao abrir arquivo!\n");
-        return;
+        return false;
     }
 
     // escreve os dados
@@ -69,10 +73,11 @@ void cadastrarUsuario(Usuario *usuario) {
         usuario->nomeUsuario,
         usuario->senha
     );
-
-    fclose(usuarios);
  
     printf("Usuario cadastrado com sucesso!\n");
+    
+    fclose(usuarios);
+    return true;
 }
 
 bool loginUsuario(Usuario *usuario){
@@ -127,7 +132,7 @@ bool loginUsuario(Usuario *usuario){
     return true;
 }
 
-bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario) {
+bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario, int n_brinquedos) {
     // abri o arquivo brinquedos.txt
     FILE *brinquedos = fopen("dados/brinquedos.txt", "a+");
     if (brinquedos == NULL){
@@ -153,10 +158,7 @@ bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario) {
     fgets(brinquedo.condicao, sizeof(brinquedo.condicao), stdin);
     brinquedo.condicao[strcspn(brinquedo.condicao, "\n")] = '\0';
     
-    char entrada[50];
-    printf("Situacao: ");
-    fgets(entrada, sizeof(entrada), stdin);
-    brinquedo.situacao = (int)strtol(entrada, NULL, 10);
+    brinquedo.emprestado = false;
     // scanf("%d", &brinquedo.situacao);
 
     brinquedo.idUsuario = usuario.id;
@@ -169,8 +171,9 @@ bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario) {
         brinquedo.descricao,
         brinquedo.foto,
         brinquedo.condicao,
-        brinquedo.situacao
+        brinquedo.emprestado
     );
+    usuario.brinquedosCadastrados[n_brinquedos] = brinquedo.id;
 
     printf("Brinquedo cadastrado com sucesso!\n");
 
