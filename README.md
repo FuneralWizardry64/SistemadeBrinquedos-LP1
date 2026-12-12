@@ -1,5 +1,5 @@
 # SistemadeBrinquedos-LP1
-- [ ] F0-Login e Cadastro
+- [x] F0-Login e Cadastro
 - [ ] F1-Cadastro de brinquedos: pai registra nome, descrição, link de fotos, condições e situação (disponível, em negociação ou emprestado)
 - [ ] F2-Manifestação de interesse: qualquer pai pode demonstrar interesse em um brinquedo disponível, entrando na fila de propostas
 - [ ] F3-Negociação: o interessado propõe ou contrapõe período e local de retirada; só o ofertante escolhe com quem negociar e aceita
