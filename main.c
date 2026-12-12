@@ -30,13 +30,15 @@ int main()
                 ativo = loginUsuario(&usuario_ativo);//loginUsuario agora retorna um inteiro, 0 para sucesso e 1 para falha
                 break;
             case 2:
-                cadastrarUsuario(&usuario_ativo);
+                ativo = cadastrarUsuario(&usuario_ativo);
                 break;
             default:
                 printf("Opcao invalida!\n");
                 break;
         }
     }
+
+    int n_brinquedos = 0;
     while (ativo) {
         printf("Usuario logado: %s\n", usuario_ativo.nomeUsuario);
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
@@ -57,10 +59,12 @@ int main()
 
         switch (escolha) {//verificar coerencia do switch case
             case 1:
-                cadastrarBrinquedo(*brinquedos, usuario_ativo);
+                if (cadastrarBrinquedo(brinquedos[n_brinquedos], usuario_ativo, n_brinquedos)) {
+                    n_brinquedos++;
+                }
                 break;
             case 2:
-                manifestarInteresse(*propostas);
+                manifestarInteresse(*propostas);//como deve funcionar a manifestação de interesse?
                 break;
             case 3:
                 fazerNegociacao(propostas);

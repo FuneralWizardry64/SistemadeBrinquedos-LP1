@@ -10,7 +10,7 @@ typedef struct{
     char descricao[200];
     char foto[75];// caminho da foto, nao sei como seria implementar isso
     char condicao[50];
-    int situacao;
+    bool emprestado;
 }Brinquedo;
 
 typedef struct{
@@ -59,9 +59,9 @@ typedef struct{
 }Registro;
 
 
-void cadastrarUsuario(Usuario *usuario);
+bool cadastrarUsuario(Usuario *usuario);
 bool loginUsuario(Usuario *usuario);
-bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario);
+bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario, int n_brinquedos);
 void manifestarInteresse(Proposta proposta);
 void fazerNegociacao(Proposta *proposta);
 void buscarOportunidade(Proposta proposta);
