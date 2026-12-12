@@ -3,6 +3,24 @@
 
 #include <stdbool.h>
 
+//situacao brinquedo
+#define DISPONIVEL    1
+#define NEGOCIACAO 2
+#define EMPRESTADO    3
+
+//status proposta
+#define PENDENTE 0
+#define ACEITA   1
+#define RECUSADA 2
+
+//tipo devento do historico
+#define CADASTRO    1
+#define PROPOSTA    2
+#define ACEITE      3
+#define EMPRESTIMO  4
+#define DEVOLUCAO   5
+#define COBRANCA    6
+
 typedef struct{
     int id;
     int idUsuario;
