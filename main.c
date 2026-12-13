@@ -34,10 +34,11 @@ int main()
         
         switch (escolha) {
             case 1:
-                ativo = loginUsuario(&usuario_ativo);//loginUsuario agora retorna um inteiro, 0 para sucesso e 1 para falha
+                ativo = loginUsuario(&usuarios,&usuario_ativo);//loginUsuario agora retorna um inteiro, 0 para sucesso e 1 para falha
                 break;
             case 2:
-                ativo = cadastrarUsuario(&usuario_ativo);
+                ativo = cadastrarUsuario(&usuarios,&usuario_ativo);
+                if(ativo) gravarUsuario(&usuarios);
                 break;
             default:
                 printf("Opcao invalida!\n");
@@ -45,8 +46,8 @@ int main()
         }
     }
 
-    int n_brinquedos = 0;
-    Brinquedo temp_brinquedo ={0};
+    //int n_brinquedos = 0;
+    //Brinquedo temp_brinquedo ={0};
     while (ativo) {
         printf("Usuario logado: %s\n", usuario_ativo.nomeUsuario);
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
@@ -67,8 +68,8 @@ int main()
 
         switch (escolha) {//verificar coerencia do switch case
             case 1:
-                if (cadastrarBrinquedo(temp_brinquedo, usuario_ativo, n_brinquedos)) {
-                    n_brinquedos++;
+                if (cadastrarBrinquedo(&brinquedos, usuario_ativo)) {
+                    gravarBrinquedo(&brinquedos);
                 }
                 break;
             case 2:
@@ -100,6 +101,13 @@ int main()
                 break;
         }
     }
+
+
+    gravarUsuario(&usuarios);
+    gravarBrinquedo(&brinquedos);
+    gravarProposta(&propostas);
+    gravarEmprestimo(&emprestimos);
+    gravarDisponibilidade(&disponibilidade);
 
     liberarLista(&usuarios);
     liberarLista(&brinquedos);

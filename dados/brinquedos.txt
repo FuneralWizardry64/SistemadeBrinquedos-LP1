@@ -1,4 +1,4 @@
-1-1-Ted-Ursinho de Pelucia-linkImaginario.com-Boa-1
-2-4-boneca azul-um boneco do mac steel azul-https://aqui-um tanto velho, mas ainda muito bom-0
-3-5-teste1-teste2-teste3-teste4-0
-4-4-Chuck-brinquedo-nao-talvez-1
+1;1;Ted;Ursinho de Pelucia;linkImaginario.com;Boa;1
+2;4;boneca azul;um boneco do mac steel azul;https://aqui;um tanto velho, mas ainda muito bom;1
+3;5;teste1;teste2;teste3;teste4;1
+4;4;Chuck;brinquedo;nao;talvez;1
