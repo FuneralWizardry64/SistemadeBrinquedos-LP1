@@ -3,11 +3,18 @@
 #include <stdbool.h>
 #include "func.h"
 
+//gcc *.c -o main.exe
+//main.exe
 int main()
 {
-    Proposta *propostas = malloc(sizeof(Proposta) * 2);
-    Emprestimo *emprestimos = malloc(sizeof(Emprestimo) * 2);
-    Brinquedo *brinquedos = malloc(sizeof(Brinquedo) * 2);
+    Lista usuarios, brinquedos, propostas, emprestimos, disponibilidade;
+    if(!criarLista(&usuarios,sizeof(Usuario))||!criarLista(&brinquedos,sizeof(Brinquedo))||!criarLista(&propostas,sizeof(Proposta))||!criarLista(&emprestimos,sizeof(Emprestimo))||!criarLista(&disponibilidade,sizeof(Disponibilidade))){
+        return 1;
+    }
+    if (!carregarBrinquedo(&brinquedos)||!carregarUsuario(&usuarios)||!carregarProposta(&propostas)||!carregarEmprestimo(&emprestimos)||!carregarDisponibilidade(&disponibilidade)) {
+       printf("Erro ao carregar brinquedos!\n");
+        return 1;
+    }   
 
     Usuario usuario_ativo;
     char entrada[10];
@@ -39,6 +46,7 @@ int main()
     }
 
     int n_brinquedos = 0;
+    Brinquedo temp_brinquedo ={0};
     while (ativo) {
         printf("Usuario logado: %s\n", usuario_ativo.nomeUsuario);
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
@@ -59,30 +67,30 @@ int main()
 
         switch (escolha) {//verificar coerencia do switch case
             case 1:
-                if (cadastrarBrinquedo(brinquedos[n_brinquedos], usuario_ativo, n_brinquedos)) {
+                if (cadastrarBrinquedo(temp_brinquedo, usuario_ativo, n_brinquedos)) {
                     n_brinquedos++;
                 }
                 break;
             case 2:
-                manifestarInteresse(*propostas);//como deve funcionar a manifestação de interesse?
+                manifestarInteresse(*(Proposta *)propostas.dados);//como deve funcionar a manifestação de interesse?
                 break;
             case 3:
-                fazerNegociacao(propostas);
+                fazerNegociacao((Proposta *)propostas.dados);
                 break;
             case 4:
-                buscarOportunidade(*propostas);
+                buscarOportunidade(*(Proposta *)propostas.dados);
                 break;
             case 5:
-                gerarCobranca(*emprestimos);
+                gerarCobranca(*(Emprestimo *)emprestimos.dados);
                 break;
             case 6:
-                gerarHistorico(*emprestimos);
+                gerarHistorico(*(Emprestimo *)emprestimos.dados);
                 break;
             case 7:
-                controlarEmprestimos(*emprestimos);
+                controlarEmprestimos(*(Emprestimo *)emprestimos.dados);
                 break;
             case 8:
-                gerarTabelaDisponibilidade(*brinquedos);
+                gerarTabelaDisponibilidade(*(Brinquedo *)brinquedos.dados);
                 break;
             case 9:
                 ativo = false;
@@ -92,5 +100,11 @@ int main()
                 break;
         }
     }
+
+    liberarLista(&usuarios);
+    liberarLista(&brinquedos);
+    liberarLista(&propostas);
+    liberarLista(&emprestimos);
+    liberarLista(&disponibilidade);
     return 0;
 }

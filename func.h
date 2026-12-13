@@ -2,6 +2,25 @@
 #define FUNC_H_INCLUDED
 
 #include <stdbool.h>
+#include <stddef.h>
+
+//situacao brinquedo
+#define DISPONIVEL    1
+#define NEGOCIACAO 2
+#define EMPRESTADO    3
+
+//status proposta
+#define PENDENTE 0
+#define ACEITA   1
+#define RECUSADA 2
+
+//tipo devento do historico
+#define CADASTRO    1
+#define PROPOSTA    2
+#define ACEITE      3
+#define EMPRESTIMO  4
+#define DEVOLUCAO   5
+#define COBRANCA    6
 
 typedef struct{
     int id;
@@ -10,7 +29,7 @@ typedef struct{
     char descricao[200];
     char foto[75];// caminho da foto, nao sei como seria implementar isso
     char condicao[50];
-    bool emprestado;
+    int situacao;
 }Brinquedo;
 
 typedef struct{
@@ -43,7 +62,7 @@ typedef struct{
     Data dataDevolucao;
     int devolvido;
     int diasAtraso;
-    double valorCobrança;
+    double valorCobranca;
 }Emprestimo;
 
 
@@ -55,9 +74,23 @@ typedef struct{
 
    // double valorProporcional;
     Data cadastro;
-    int valor;
+    double valor;
 }Registro;
 
+
+//listas
+typedef struct{
+    void *dados;
+    size_t tamanho;
+    int quantidade;
+    int capacidade;
+}Lista;
+
+typedef struct{
+    int id;
+    int idUsuario;
+    int celulas[7][3];
+}Disponibilidade;
 
 bool cadastrarUsuario(Usuario *usuario);
 bool loginUsuario(Usuario *usuario);
@@ -69,5 +102,22 @@ void gerarCobranca(Emprestimo emprestimo);
 void gerarHistorico(Emprestimo emprestimo);
 void controlarEmprestimos(Emprestimo emprestimo);
 void gerarTabelaDisponibilidade(Brinquedo brinquedo);
+
+//listas
+bool criarLista(Lista *l, size_t tamanho);
+bool adicionarItem(Lista *l, const void *item);
+void liberarLista(Lista *l);
+
+//carregamento
+bool carregarBrinquedo(Lista *l);
+bool gravarBrinquedo(const Lista *l);
+bool carregarUsuario(Lista *l);
+bool gravarUsuario(const Lista *l);
+bool carregarProposta(Lista *l);
+bool gravarProposta(const Lista *l);
+bool carregarEmprestimo(Lista *l);
+bool gravarEmprestimo(const Lista *l);
+bool carregarDisponibilidade(Lista *l);
+bool gravarDisponibilidade(const Lista *l);
 
 #endif // FUNC_H_INCLUDED
