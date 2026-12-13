@@ -86,6 +86,11 @@ typedef struct{
     int capacidade;
 }Lista;
 
+typedef struct{
+    int id;
+    int idUsuario;
+    int celulas[7][3];
+}Disponibilidade;
 
 bool cadastrarUsuario(Usuario *usuario);
 bool loginUsuario(Usuario *usuario);
@@ -102,4 +107,17 @@ void gerarTabelaDisponibilidade(Brinquedo brinquedo);
 bool criarLista(Lista *l, size_t tamanho);
 bool adicionarItem(Lista *l, const void *item);
 void liberarLista(Lista *l);
+
+//carregamento
+bool carregarBrinquedo(Lista *l);
+bool gravarBrinquedo(const Lista *l);
+bool carregarUsuario(Lista *l);
+bool gravarUsuario(const Lista *l);
+bool carregarProposta(Lista *l);
+bool gravarProposta(const Lista *l);
+bool carregarEmprestimo(Lista *l);
+bool gravarEmprestimo(const Lista *l);
+bool carregarDisponibilidade(Lista *l);
+bool gravarDisponibilidade(const Lista *l);
+
 #endif // FUNC_H_INCLUDED

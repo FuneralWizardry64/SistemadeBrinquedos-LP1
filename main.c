@@ -7,10 +7,14 @@
 //main.exe
 int main()
 {
-    Lista usuarios, brinquedos, propostas, emprestimos;
-    if(!criarLista(&usuarios,sizeof(Usuario))||!criarLista(&brinquedos,sizeof(Brinquedo))||!criarLista(&propostas,sizeof(Proposta))||!criarLista(&emprestimos,sizeof(Emprestimo))){
+    Lista usuarios, brinquedos, propostas, emprestimos, disponibilidade;
+    if(!criarLista(&usuarios,sizeof(Usuario))||!criarLista(&brinquedos,sizeof(Brinquedo))||!criarLista(&propostas,sizeof(Proposta))||!criarLista(&emprestimos,sizeof(Emprestimo))||!criarLista(&disponibilidade,sizeof(Disponibilidade))){
         return 1;
     }
+    if (!carregarBrinquedo(&brinquedos)||!carregarUsuario(&usuarios)||!carregarProposta(&propostas)||!carregarEmprestimo(&emprestimos)||!carregarDisponibilidade(&disponibilidade)) {
+       printf("Erro ao carregar brinquedos!\n");
+        return 1;
+    }   
 
     Usuario usuario_ativo;
     char entrada[10];
@@ -86,7 +90,7 @@ int main()
                 controlarEmprestimos(*(Emprestimo *)emprestimos.dados);
                 break;
             case 8:
-                gerarTabelaDisponibilidade(*(Brinquedo *)emprestimos.dados);
+                gerarTabelaDisponibilidade(*(Brinquedo *)brinquedos.dados);
                 break;
             case 9:
                 ativo = false;
@@ -101,5 +105,6 @@ int main()
     liberarLista(&brinquedos);
     liberarLista(&propostas);
     liberarLista(&emprestimos);
+    liberarLista(&disponibilidade);
     return 0;
 }

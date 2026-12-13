@@ -36,6 +36,226 @@ bool adicionarItem(Lista *l, const void *item){
     return true;
 }
 
+
+//carregamento e gravacao dos arquivos-brinquedo
+bool carregarBrinquedo(Lista *l){
+    FILE *f =fopen("dados/brinquedos.txt","r");
+    if(f==NULL){
+        return true;
+    }
+
+    char linha[512];
+    while(fgets(linha,sizeof(linha),f)!=NULL){
+        Brinquedo b= {0};
+        int lidos=sscanf(linha, "%d;%d;%49[^;];%199[^;];%74[^;];%49[^;];%d",
+                         &b.id,&b.idUsuario,b.nome,b.descricao,b.foto,b.condicao,&b.situacao);
+        if(lidos!=7){
+            continue;
+        }
+        if(!adicionarItem(l,&b)){
+            fclose(f);
+            return false;
+        }
+    }
+    fclose(f);
+    return true;
+}
+
+bool gravarBrinquedo(const Lista *l){
+    FILE *f=fopen("dados/brinquedos.txt","w");
+    if(f==NULL){
+        printf("Erro ao gravar brinquedo!\n");
+        return false;
+    }
+
+    const Brinquedo *v=l->dados;
+    for(int i=0;i<l->quantidade;i++){
+        fprintf(f,"%d;%d;%s;%s;%s;%s;%d\n",
+                 v[i].id, v[i].idUsuario, v[i].nome, v[i].descricao,
+                 v[i].foto, v[i].condicao, v[i].situacao);
+    }
+    fclose(f);
+    return true;
+}
+
+//carregamento e gravacao dos arquivos - usuarios
+bool carregarUsuario(Lista *l){
+    FILE *f =fopen("dados/usuarios.txt","r");
+    if(f==NULL){
+        return true;
+    }
+
+    char linha[512];
+    while(fgets(linha,sizeof(linha),f)!=NULL){
+        Usuario u= {0};
+        int lidos=sscanf(linha, "%d;%49[^;];%19[^\n]",
+                         &u.id,u.nomeUsuario,u.senha);
+        if(lidos!=3){
+            continue;
+        }
+        if(!adicionarItem(l,&u)){
+            fclose(f);
+            return false;
+        }
+    }
+    fclose(f);
+    return true;
+}
+
+bool gravarUsuario(const Lista *l){
+    FILE *f=fopen("dados/usuarios.txt","w");
+    if(f==NULL){
+        printf("Erro ao gravar usuarios!\n");
+        return false;
+    }
+
+    const Usuario *v=l->dados;
+    for(int i=0;i<l->quantidade;i++){
+        fprintf(f,"%d;%s;%s\n",
+                 v[i].id, v[i].nomeUsuario, v[i].senha);
+    }
+    fclose(f);
+    return true;
+}
+
+//carregamento e gravacao dos arquivos - propostas
+bool carregarProposta(Lista *l){
+    FILE *f =fopen("dados/propostas.txt","r");
+    if(f==NULL){
+        return true;
+    }
+
+    char linha[512];
+    while(fgets(linha,sizeof(linha),f)!=NULL){
+        Proposta p= {0};
+        int lidos=sscanf(linha, "%d;%d;%d;%d;%d;%d;%74[^;];%d",
+                         &p.id,&p.idBrinquedo,&p.idInteressado,&p.periodo.dia,&p.periodo.mes,&p.periodo.ano,p.local,&p.status);
+        if(lidos!=8){
+            continue;
+        }
+        if(!adicionarItem(l,&p)){
+            fclose(f);
+            return false;
+        }
+    }
+    fclose(f);
+    return true;
+}
+
+bool gravarProposta(const Lista *l){
+    FILE *f=fopen("dados/propostas.txt","w");
+    if(f==NULL){
+        printf("Erro ao gravar proposta!\n");
+        return false;
+    }
+
+    const Proposta *v=l->dados;
+    for(int i=0;i<l->quantidade;i++){
+        fprintf(f,"%d;%d;%d;%d;%d;%d;%s;%d\n",
+                 v[i].id, v[i].idBrinquedo, v[i].idInteressado, v[i].periodo.dia,
+                 v[i].periodo.mes, v[i].periodo.ano, v[i].local,v[i].status);
+    }
+    fclose(f);
+    return true;
+}
+//carregamento e gravacao dos arquivos - emprestimos
+bool carregarEmprestimo(Lista *l) {
+    FILE *f = fopen("dados/emprestimos.txt", "r");
+    if (f == NULL) {
+        return true;            
+    }
+
+    char linha[512];
+    while (fgets(linha, sizeof(linha), f) != NULL) {
+        Emprestimo e = {0};
+        int lidos = sscanf(linha, "%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%lf",
+                           &e.id, &e.idProposta,
+                           &e.dataInicio.dia, &e.dataInicio.mes, &e.dataInicio.ano,
+                           &e.dataPrevista.dia, &e.dataPrevista.mes, &e.dataPrevista.ano,
+                           &e.dataDevolucao.dia, &e.dataDevolucao.mes, &e.dataDevolucao.ano,
+                           &e.devolvido, &e.diasAtraso, &e.valorCobranca);
+        if (lidos != 14) {
+            continue;           
+        }
+        if (!adicionarItem(l, &e)) {
+            fclose(f);
+            return false;
+        }
+    }
+    fclose(f);
+    return true;
+}
+
+bool gravarEmprestimo(const Lista *l) {
+    FILE *f = fopen("dados/emprestimos.txt", "w");
+    if (f == NULL) {
+        printf("Erro ao gravar emprestimos!\n");
+        return false;
+    }
+
+    const Emprestimo *v = l->dados;
+    for (int i = 0; i < l->quantidade; i++) {
+        fprintf(f, "%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%.2f\n",
+                v[i].id, v[i].idProposta,
+                v[i].dataInicio.dia, v[i].dataInicio.mes, v[i].dataInicio.ano,
+                v[i].dataPrevista.dia, v[i].dataPrevista.mes, v[i].dataPrevista.ano,
+                v[i].dataDevolucao.dia, v[i].dataDevolucao.mes, v[i].dataDevolucao.ano,
+                v[i].devolvido, v[i].diasAtraso, v[i].valorCobranca);
+    }
+    fclose(f);
+    return true;
+}
+
+//carregamento e gravacao dos arquivos - disponibilidade
+bool carregarDisponibilidade(Lista *l) {
+    FILE *f = fopen("dados/disponibilidades.txt", "r");
+    if (f == NULL) {
+        return true;            
+    }
+
+    char linha[512];
+    while (fgets(linha, sizeof(linha), f) != NULL) {
+        Disponibilidade d = {0};
+        char texto[22];         
+        int lidos = sscanf(linha, "%d;%d;%21[01]", &d.id, &d.idUsuario, texto);
+        if (lidos != 3 || strlen(texto) != 21) {
+            continue;           
+        }
+        for (int dia = 0; dia < 7; dia++) {
+            for (int turno = 0; turno < 3; turno++) {
+                d.celulas[dia][turno] = (texto[dia * 3 + turno] == '1');
+            }
+        }
+        if (!adicionarItem(l, &d)) {
+            fclose(f);
+            return false;       
+        }
+    }
+    fclose(f);
+    return true;
+}
+
+bool gravarDisponibilidade(const Lista *l) {
+    FILE *f = fopen("dados/disponibilidades.txt", "w");
+    if (f == NULL) {
+        printf("Erro ao gravar disponibilidades!\n");
+        return false;
+    }
+
+    const Disponibilidade *v = l->dados;
+    for (int i = 0; i < l->quantidade; i++) {
+        fprintf(f, "%d;%d;", v[i].id, v[i].idUsuario);
+        for (int dia = 0; dia < 7; dia++) {
+            for (int turno = 0; turno < 3; turno++) {
+                fputc(v[i].celulas[dia][turno] ? '1' : '0', f);
+            }
+        }
+        fputc('\n', f);
+    }
+    fclose(f);
+    return true;
+}
+
 void liberarLista(Lista *l){
     free(l->dados);
     l->dados=NULL;
@@ -51,7 +271,7 @@ int gerarId(FILE *arquivo) {
     rewind(arquivo);
 
     while (fgets(linha, sizeof(linha), arquivo) != NULL) {
-        if (sscanf(linha, "%d-", &id) == 1) {
+        if (sscanf(linha, "%d;", &id) == 1) {
             if (id > maiorId) {
                 maiorId = id;
             }
@@ -60,6 +280,16 @@ int gerarId(FILE *arquivo) {
 
     return maiorId + 1;
 }
+//vai substituir gerarId
+int proximoId(const Lista *l) {
+    int maior = 0;
+    for (int i = 0; i < l->quantidade; i++) {
+        int id = *(const int *)((const char *)l->dados + i * l->tamanho);
+        if (id > maior) maior = id;
+    }
+    return maior + 1;
+}
+//
 
 bool verificarNomeUsuario(FILE *usuarios, char *nomeDigitado){
     char linha[100];
@@ -67,7 +297,7 @@ bool verificarNomeUsuario(FILE *usuarios, char *nomeDigitado){
 
     rewind(usuarios);
     while(fgets(linha, sizeof(linha), usuarios) != NULL){
-        sscanf(linha, "%*d-%49[^-]", nomeUsuario);
+        sscanf(linha, "%*d;%49[^;]", nomeUsuario);
         
         if(strcmp(nomeDigitado, nomeUsuario) == 0){
             printf("Nome de usuario ja cadastrado!\n");
@@ -107,7 +337,7 @@ bool cadastrarUsuario(Usuario *usuario) {
     }
 
     // escreve os dados
-    fprintf(usuarios, "%d-%s-%s\n", 
+    fprintf(usuarios, "%d;%s;%s\n", 
         usuario->id,
         usuario->nomeUsuario,
         usuario->senha
@@ -139,16 +369,16 @@ bool loginUsuario(Usuario *usuario){
         char senhaUsuario[50];
 
         while(fgets(linha, sizeof(linha), usuarios) != NULL){
-            sscanf(linha, "%*d-%49[^-]", nomeUsuario);//recomendavel adicionar verificaçoes em todos os sscanf e fgets
+            sscanf(linha, "%*d;%49[^;]", nomeUsuario);//recomendavel adicionar verificaçoes em todos os sscanf e fgets
              
             if(strcmp(usuario->nomeUsuario, nomeUsuario) == 0){ 
-                sscanf(linha, "%*d-%*49[^-]-%49s", senhaUsuario);
+                sscanf(linha, "%*d;%*49[^;];%49s", senhaUsuario);
 
                 printf("Senha: ");
                 fgets(usuario->senha, sizeof(usuario->senha), stdin);//faz primeira verificação da senha
                 usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
                 if (strcmp(usuario->senha, senhaUsuario) == 0){
-                    sscanf(linha, "%d-", &usuario->id);
+                    sscanf(linha, "%d;", &usuario->id);
                     verificacao = 0;
                     break;
                 }//primeiro caso separado dos demais por questões estéticas do printf
@@ -197,13 +427,13 @@ bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario, int n_brinquedos) 
     fgets(brinquedo.condicao, sizeof(brinquedo.condicao), stdin);
     brinquedo.condicao[strcspn(brinquedo.condicao, "\n")] = '\0';
     
-    brinquedo.situacao = 1;
+    brinquedo.situacao = DISPONIVEL;
     // scanf("%d", &brinquedo.situacao);
 
     brinquedo.idUsuario = usuario.id;
 
     // escreve os dados
-    fprintf(brinquedos, "%d-%d-%s-%s-%s-%s-%d\n", 
+    fprintf(brinquedos, "%d;%d;%s;%s;%s;%s;%d\n", 
         brinquedo.id,
         brinquedo.idUsuario,
         brinquedo.nome,
