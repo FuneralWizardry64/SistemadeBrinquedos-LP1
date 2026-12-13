@@ -4,6 +4,45 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+bool criarLista(Lista *l,size_t tamanho){
+    l->tamanho=tamanho;
+    l->quantidade=0;
+    l->capacidade=4;
+    l->dados=malloc(l->capacidade * tamanho);
+    if(l->dados==NULL){
+        l->capacidade=0;
+        return false;
+    }
+    return true;
+}
+
+bool adicionarItem(Lista *l, const void *item){
+    if(l->quantidade == l->capacidade){
+       int novaCap;
+       if(l->capacidade==0){
+        novaCap=4;
+       }else{
+        novaCap=l->capacidade*2;
+       }
+       void *tmp=realloc(l->dados,novaCap*l->tamanho);
+       if(tmp==NULL){
+        return false;
+       }
+       l->dados=tmp;
+       l->capacidade=novaCap;
+    }
+    memcpy((char *)l->dados+l->quantidade *l->tamanho, item, l->tamanho);
+    l->quantidade++;
+    return true;
+}
+
+void liberarLista(Lista *l){
+    free(l->dados);
+    l->dados=NULL;
+    l->quantidade=0;
+    l->capacidade=0;
+}
+
 int gerarId(FILE *arquivo) {
     char linha[100];
     int id;

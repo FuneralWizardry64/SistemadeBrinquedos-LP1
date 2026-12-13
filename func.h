@@ -2,6 +2,7 @@
 #define FUNC_H_INCLUDED
 
 #include <stdbool.h>
+#include <stddef.h>
 
 //situacao brinquedo
 #define DISPONIVEL    1
@@ -77,6 +78,15 @@ typedef struct{
 }Registro;
 
 
+//listas
+typedef struct{
+    void *dados;
+    size_t tamanho;
+    int quantidade;
+    int capacidade;
+}Lista;
+
+
 bool cadastrarUsuario(Usuario *usuario);
 bool loginUsuario(Usuario *usuario);
 bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario, int n_brinquedos);
@@ -88,4 +98,8 @@ void gerarHistorico(Emprestimo emprestimo);
 void controlarEmprestimos(Emprestimo emprestimo);
 void gerarTabelaDisponibilidade(Brinquedo brinquedo);
 
+//listas
+bool criarLista(Lista *l, size_t tamanho);
+bool adicionarItem(Lista *l, const void *item);
+void liberarLista(Lista *l);
 #endif // FUNC_H_INCLUDED
