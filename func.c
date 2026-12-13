@@ -262,7 +262,7 @@ void liberarLista(Lista *l){
     l->quantidade=0;
     l->capacidade=0;
 }
-
+/*
 int gerarId(FILE *arquivo) {
     char linha[100];
     int id;
@@ -279,7 +279,7 @@ int gerarId(FILE *arquivo) {
     }
 
     return maiorId + 1;
-}
+}*/
 //vai substituir gerarId
 int proximoId(const Lista *l) {
     int maior = 0;
@@ -291,165 +291,113 @@ int proximoId(const Lista *l) {
 }
 //
 
-bool verificarNomeUsuario(FILE *usuarios, char *nomeDigitado){
-    char linha[100];
-    char nomeUsuario[50];
-
-    rewind(usuarios);
-    while(fgets(linha, sizeof(linha), usuarios) != NULL){
-        sscanf(linha, "%*d;%49[^;]", nomeUsuario);
-        
-        if(strcmp(nomeDigitado, nomeUsuario) == 0){
-            printf("Nome de usuario ja cadastrado!\n");
-            return false;
-        }
-    }
-    return true;
-}
-
-bool cadastrarUsuario(Usuario *usuario) {
-    // abre o arquivo com os dados dos usuarios
-    FILE *usuarios = fopen("dados/usuarios.txt", "a+");
-    if (usuarios == NULL){
-        printf("Erro no sistema! Favor tentar mais tarde.\n");
+// Le uma linha, tira o '\n', troca ';' por espaco e descarta o que passar do limite.
+// Devolve false se ficou vazia.
+static bool lerTexto(const char *rotulo, char *dest, size_t tam) {
+    printf("%s", rotulo);
+    if (fgets(dest, (int)tam, stdin) == NULL) {
+        dest[0] = '\0';
         return false;
     }
+    char *nl = strchr(dest, '\n');
+    if (nl != NULL) {
+        *nl = '\0';
+    } else {
+        int c;                                   // linha maior que o campo: joga o resto fora
+        while ((c = getchar()) != '\n' && c != EOF) { }
+    }
+    for (char *p = dest; *p != '\0'; p++) {
+        if (*p == ';') *p = ' ';
+    }
+    return dest[0] != '\0';
+}
 
-    // recebe os dados
-    usuario->id = gerarId(usuarios);
+Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome) {
+    Usuario *v = usuarios->dados;
+    for (int i = 0; i < usuarios->quantidade; i++) {
+        if (strcmp(v[i].nomeUsuario, nome) == 0) {
+            return &v[i];
+        }
+    }
+    return NULL;
+}
+
+bool cadastrarUsuario(Lista *usuarios, Usuario *ativo) {
+    Usuario novo = {0};
     printf("Seja bem vindo, para se cadastrar, favor informe;\n");
 
-    do{
-        printf("Nome usuario: ");
-        fgets(usuario->nomeUsuario, sizeof(usuario->nomeUsuario), stdin);
-        usuario->nomeUsuario[strcspn(usuario->nomeUsuario, "\n")] = '\0'; 
-    } while (!verificarNomeUsuario(usuarios, usuario->nomeUsuario));
+    while (true) {
+        if (!lerTexto("Nome usuario (Enter vazio para voltar): ", novo.nomeUsuario, sizeof(novo.nomeUsuario))) {
+            return false;
+        }
+        if (buscarUsuarioPorNome(usuarios, novo.nomeUsuario) == NULL) {
+            break;
+        }
+        printf("Nome de usuario ja cadastrado!\n");
+    }
 
-    printf("Senha: ");
-    fgets(usuario->senha, sizeof(usuario->senha), stdin);
-    usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
-
-
-    // verifica se a abertura deu certo
-    if (usuarios == NULL){
-        printf("Erro ao abrir arquivo!\n");
+    if (!lerTexto("Senha: ", novo.senha, sizeof(novo.senha))) {
+        printf("A senha nao pode ficar vazia!\n");
         return false;
     }
 
-    // escreve os dados
-    fprintf(usuarios, "%d;%s;%s\n", 
-        usuario->id,
-        usuario->nomeUsuario,
-        usuario->senha
-    );
- 
+    novo.id = proximoId(usuarios);
+    if (!adicionarItem(usuarios, &novo)) {
+        printf("Erro de memoria!\n");
+        return false;
+    }
+    *ativo = novo;
     printf("Usuario cadastrado com sucesso!\n");
-    
-    fclose(usuarios);
     return true;
 }
 
-bool loginUsuario(Usuario *usuario){
-    // abre o arquivo com os dados dos usuarios
-    FILE *usuarios = fopen("dados/usuarios.txt", "r");
-    if (usuarios == NULL){
-        printf("Erro no sistema! Favor tentar mais tarde.\n");
+bool loginUsuario(Lista *usuarios, Usuario *ativo) {
+    char nome[50];
+    char senha[20];
+
+    if (!lerTexto("Nome usuario (Enter vazio para voltar): ", nome, sizeof(nome))) {
+        return false;
+    }
+    Usuario *u = buscarUsuarioPorNome(usuarios, nome);
+    if (u == NULL) {
+        printf("Usuario nao encontrado.\n");
         return false;
     }
 
-    int verificacao = 1;
-    while (verificacao != 0){
-        rewind(usuarios);
-        printf("Nome usuario: ");
-        fgets(usuario->nomeUsuario, sizeof(usuario->nomeUsuario), stdin);
-        usuario->nomeUsuario[strcspn(usuario->nomeUsuario, "\n")] = '\0';
-        
-        char linha[100];
-        char nomeUsuario[50];
-        char senhaUsuario[50];
-
-        while(fgets(linha, sizeof(linha), usuarios) != NULL){
-            sscanf(linha, "%*d;%49[^;]", nomeUsuario);//recomendavel adicionar verificaçoes em todos os sscanf e fgets
-             
-            if(strcmp(usuario->nomeUsuario, nomeUsuario) == 0){ 
-                sscanf(linha, "%*d;%*49[^;];%49s", senhaUsuario);
-
-                printf("Senha: ");
-                fgets(usuario->senha, sizeof(usuario->senha), stdin);//faz primeira verificação da senha
-                usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
-                if (strcmp(usuario->senha, senhaUsuario) == 0){
-                    sscanf(linha, "%d;", &usuario->id);
-                    verificacao = 0;
-                    break;
-                }//primeiro caso separado dos demais por questões estéticas do printf
-
-                do {
-                    printf("Senha incorreta! Favor tentar novamente: ");
-                    fgets(usuario->senha, sizeof(usuario->senha), stdin);//faz verificação da senha até que seja digitada corretamente
-                    usuario->senha[strcspn(usuario->senha, "\n")] = '\0';
-                } while (strcmp(usuario->senha, senhaUsuario) != 0);        
-                verificacao = 0;
-                break;   
-            }
+    for (int tentativa = 1; tentativa <= 3; tentativa++) {
+        lerTexto("Senha: ", senha, sizeof(senha));
+        if (strcmp(senha, u->senha) == 0) {
+            *ativo = *u;
+            return true;
         }
-
-        if(verificacao==1){
-            printf("Usuario nao encontrado, tente novamente.\n");
-        }
+        printf("Senha incorreta! (%d de 3)\n", tentativa);
     }
-    fclose(usuarios);
-    return true;
+    return false;
 }
 
-bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario, int n_brinquedos) {
-    // abri o arquivo brinquedos.txt
-    FILE *brinquedos = fopen("dados/brinquedos.txt", "a+");
-    if (brinquedos == NULL){
-        printf("Erro no sistema! Favor tentar mais tarde.\n");
+bool cadastrarBrinquedo(Lista *brinquedos, Usuario ativo) {
+    Brinquedo novo = {0};
+    printf("Para registrar o brinquedo, favor informe;\n");
+
+    if (!lerTexto("Nome: ", novo.nome, sizeof(novo.nome)) ||
+        !lerTexto("Descricao: ", novo.descricao, sizeof(novo.descricao)) ||
+        !lerTexto("Foto(link): ", novo.foto, sizeof(novo.foto)) ||
+        !lerTexto("Condicao: ", novo.condicao, sizeof(novo.condicao))) {
+        printf("Nenhum campo pode ficar vazio. Cadastro cancelado.\n");
         return false;
     }
-    brinquedo.id = gerarId(brinquedos);
 
-    // entrada de dados
-    printf("Para registrar o brinquedo, favor informe;\nNome: ");
-    fgets(brinquedo.nome, sizeof(brinquedo.nome), stdin);
-    brinquedo.nome[strcspn(brinquedo.nome, "\n")] = '\0';
-    
-    printf("Descricao: ");
-    fgets(brinquedo.descricao, sizeof(brinquedo.descricao), stdin);
-    brinquedo.descricao[strcspn(brinquedo.descricao, "\n")] = '\0';
-    
-    printf("Foto(link): ");
-    fgets(brinquedo.foto, sizeof(brinquedo.foto), stdin);
-    brinquedo.foto[strcspn(brinquedo.foto, "\n")] = '\0';
-    
-    printf("Condicao: ");
-    fgets(brinquedo.condicao, sizeof(brinquedo.condicao), stdin);
-    brinquedo.condicao[strcspn(brinquedo.condicao, "\n")] = '\0';
-    
-    brinquedo.situacao = DISPONIVEL;
-    // scanf("%d", &brinquedo.situacao);
+    novo.id = proximoId(brinquedos);
+    novo.idUsuario = ativo.id;
+    novo.situacao = DISPONIVEL;
 
-    brinquedo.idUsuario = usuario.id;
-
-    // escreve os dados
-    fprintf(brinquedos, "%d;%d;%s;%s;%s;%s;%d\n", 
-        brinquedo.id,
-        brinquedo.idUsuario,
-        brinquedo.nome,
-        brinquedo.descricao,
-        brinquedo.foto,
-        brinquedo.condicao,
-        brinquedo.situacao
-    );
-   // usuario.brinquedosCadastrados[n_brinquedos] = brinquedo.id;
-
-    printf("Brinquedo cadastrado com sucesso!\n");
-
-    fclose(brinquedos);
+    if (!adicionarItem(brinquedos, &novo)) {
+        printf("Erro de memoria!\n");
+        return false;
+    }
+    printf("Brinquedo cadastrado com sucesso! Situacao: Disponivel\n");
     return true;
 }
-
 void manifestarInteresse(Proposta proposta) {
     printf("Para manifestar interesse, favor informe;\nPeriodo:\n");
     printf("Dia: ");

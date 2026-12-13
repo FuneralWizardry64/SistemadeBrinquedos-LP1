@@ -92,9 +92,11 @@ typedef struct{
     int celulas[7][3];
 }Disponibilidade;
 
-bool cadastrarUsuario(Usuario *usuario);
-bool loginUsuario(Usuario *usuario);
-bool cadastrarBrinquedo(Brinquedo brinquedo, Usuario usuario, int n_brinquedos);
+bool cadastrarUsuario(Lista *usuarios, Usuario *ativo);
+bool loginUsuario(Lista *usuarios, Usuario *ativo);
+bool cadastrarBrinquedo(Lista *brinquedos, Usuario ativo);
+Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome);
+int proximoId(const Lista *l);
 void manifestarInteresse(Proposta proposta);
 void fazerNegociacao(Proposta *proposta);
 void buscarOportunidade(Proposta proposta);
