@@ -8,7 +8,11 @@
 int main()
 {
     Lista usuarios, brinquedos, propostas, emprestimos, disponibilidade;
-    if(!criarLista(&usuarios,sizeof(Usuario))||!criarLista(&brinquedos,sizeof(Brinquedo))||!criarLista(&propostas,sizeof(Proposta))||!criarLista(&emprestimos,sizeof(Emprestimo))||!criarLista(&disponibilidade,sizeof(Disponibilidade))){
+    if(!criarLista(&usuarios,sizeof(Usuario)) ||
+        !criarLista(&brinquedos,sizeof(Brinquedo)) ||
+        !criarLista(&propostas,sizeof(Proposta)) ||
+        !criarLista(&emprestimos,sizeof(Emprestimo)) ||
+        !criarLista(&disponibilidade,sizeof(Disponibilidade))){
         return 1;
     }
     if (!carregarBrinquedo(&brinquedos)||!carregarUsuario(&usuarios)||!carregarProposta(&propostas)||!carregarEmprestimo(&emprestimos)||!carregarDisponibilidade(&disponibilidade)) {
@@ -54,12 +58,12 @@ int main()
         printf("--------------------------------------\n");
         printf("[1] CADASTRAR BRINQUEDO\n");
         printf("[2] VER BRINQUEDOS\n");
-        printf("[3] FAZER NEGOCIACAO\n");
+        printf("[3] VER PROPOSTAS\n");
         printf("[4] BUSCAR OPORTUNIDADE\n");
         printf("[5] GERAR COBRANCA\n");
         printf("[6] GERAR HISTORICO DE EMPRESTIMOS\n");
         printf("[7] CONTROLAR EMPRESTIMOS\n");
-        printf("[8] GERAR TABELA DE DISPONIBILIDADE DE UM BRINQUEDO\n");
+        printf("[8] DISPONIBILIDADE DE UM BRINQUEDO\n");
         printf("[9] SAIR DO SISTEMA\n");
         printf("Selecione uma opcao: ");
         fgets(entrada, sizeof(entrada), stdin);
@@ -74,11 +78,13 @@ int main()
                 break;
             case 2:
                 exibirBrinquedos(&brinquedos);
-                while(verDetalhesBrinquedo(&brinquedos));
-                manifestarInteresse(&propostas, usuario_ativo);
+                if(verDetalhesBrinquedo(&brinquedos, &usuarios)){
+                    manifestarInteresse(&propostas, &brinquedos, usuario_ativo);
+                    gravarProposta(&propostas);
+                }
                 break;
             case 3:
-                // fazerNegociacao((Proposta *)propostas.dados);
+                verPropostasUsuario(&propostas, &brinquedos, &usuarios, usuario_ativo);
                 break;
             case 4:
                 buscarOportunidade(*(Proposta *)propostas.dados);
@@ -93,9 +99,22 @@ int main()
             case 7:
                 controlarEmprestimos(*(Emprestimo *)emprestimos.dados);
                 break;
-            case 8:
-                gerarTabelaDisponibilidade(*(Brinquedo *)brinquedos.dados);
+            case 8:{
+                char entradaDisp[16];
+                int opDisponibilidade;
+                do{
+                    printf("[1] PREENCHER OU EDITAR TABELA\n");
+                    printf("[2] VISUALIZAR TABELA\n");
+                    printf("[3] COMPARAR TABELA\n");
+                    printf("[0] VOLTAR\n");
+                    if (fgets(entradaDisp, sizeof(entradaDisp), stdin) == NULL) {
+                        break;
+                    }
+                    opDisponibilidade = atoi(entradaDisp);
+                    gerarTabelaDisponibilidade(&disponibilidade,&usuarios,usuario_ativo,opDisponibilidade);
+                }while(opDisponibilidade!=0);
                 break;
+            }
             case 9:
                 ativo = false;
                 break;

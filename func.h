@@ -26,7 +26,6 @@ typedef struct{
     int id;
     char nomeUsuario[50];   
     char senha[20];
-    //removido o ids do brinquedo no pai, se quiser saber os brinquedos que cada pai tem, basta buscar no idUsuario de brinquedo
 }Usuario;
 
 typedef struct{
@@ -100,20 +99,31 @@ bool cadastrarBrinquedo(Lista *brinquedos, Usuario ativo);
 Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome);
 int proximoId(const Lista *l);
 void exibirBrinquedos(Lista *brinquedos);
-bool verDetalhesBrinquedo(Lista *brinquedos);
-bool manifestarInteresse(Lista *propostas, Usuario ativo);
-bool fazerNegociacao(Lista *propostas, Usuario ativo);
+bool verDetalhesBrinquedo(Lista *brinquedos, Lista *usuarios);
+bool manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo);
+bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo);
+bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, Usuario ativo);
 void buscarOportunidade(Proposta proposta);
 void gerarCobranca(Emprestimo emprestimo);
 void exibiridsemprestimos(Lista *propostas, Lista *brinquedos, Lista *emprestimos);
 bool verdetalhesEmprestimo(Lista *emprestimos, Lista *propostas, Lista *brinquedos);
 void controlarEmprestimos(Emprestimo emprestimo);
-void gerarTabelaDisponibilidade(Brinquedo brinquedo);
-
+void gerarTabelaDisponibilidade(Lista *disponibilidade, Lista *usuarios, Usuario ativo, int op);
+bool lerTexto(const char *rotulo, char *dest, size_t tam);
+Disponibilidade *buscarDisponibilidade(Lista *l, int idUsuario);
+void exibirTabela(Disponibilidade *d);
+void mostrarInterseccao(const Disponibilidade *a, const Disponibilidade *b);
+void preencherDisponibilidade(Lista *l, int idUsuario);
 //listas
 bool criarLista(Lista *l, size_t tamanho);
 bool adicionarItem(Lista *l, const void *item);
 void liberarLista(Lista *l);
+void gerarTabelaDisponibilidade(Lista *disponibilidade, Lista *usuarios, Usuario ativo, int op);
+Disponibilidade *buscarDisponibilidade(Lista *l, int idUsuario);
+void exibirTabela(Disponibilidade *d);
+void mostrarInterseccao(const Disponibilidade *a, const Disponibilidade *b);
+void preencherDisponibilidade(Lista *l, int idUsuario);
+bool lerTexto(const char *rotulo, char *dest, size_t tam);
 
 //carregamento
 bool carregarBrinquedo(Lista *l);
