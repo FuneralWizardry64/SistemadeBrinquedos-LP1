@@ -8,7 +8,11 @@
 int main()
 {
     Lista usuarios, brinquedos, propostas, emprestimos, disponibilidade;
-    if(!criarLista(&usuarios,sizeof(Usuario))||!criarLista(&brinquedos,sizeof(Brinquedo))||!criarLista(&propostas,sizeof(Proposta))||!criarLista(&emprestimos,sizeof(Emprestimo))||!criarLista(&disponibilidade,sizeof(Disponibilidade))){
+    if(!criarLista(&usuarios,sizeof(Usuario)) ||
+        !criarLista(&brinquedos,sizeof(Brinquedo)) ||
+        !criarLista(&propostas,sizeof(Proposta)) ||
+        !criarLista(&emprestimos,sizeof(Emprestimo)) ||
+        !criarLista(&disponibilidade,sizeof(Disponibilidade))){
         return 1;
     }
     if (!carregarBrinquedo(&brinquedos)||!carregarUsuario(&usuarios)||!carregarProposta(&propostas)||!carregarEmprestimo(&emprestimos)||!carregarDisponibilidade(&disponibilidade)) {
@@ -54,7 +58,7 @@ int main()
         printf("--------------------------------------\n");
         printf("[1] CADASTRAR BRINQUEDO\n");
         printf("[2] VER BRINQUEDOS\n");
-        printf("[3] FAZER NEGOCIACAO\n");
+        printf("[3] VER PROPOSTAS\n");
         printf("[4] BUSCAR OPORTUNIDADE\n");
         printf("[5] GERAR COBRANCA\n");
         printf("[6] GERAR HISTORICO DE EMPRESTIMOS\n");
@@ -74,11 +78,13 @@ int main()
                 break;
             case 2:
                 exibirBrinquedos(&brinquedos);
-                verDetalhesBrinquedo(&brinquedos);
-                manifestarInteresse(&propostas, usuario_ativo);
+                if(verDetalhesBrinquedo(&brinquedos, &usuarios)){
+                    manifestarInteresse(&propostas, &brinquedos, usuario_ativo);
+                    gravarProposta(&propostas);
+                }
                 break;
             case 3:
-                // fazerNegociacao((Proposta *)propostas.dados);
+                verPropostasUsuario(&propostas, &brinquedos, &usuarios, usuario_ativo);
                 break;
             case 4:
                 buscarOportunidade(*(Proposta *)propostas.dados);

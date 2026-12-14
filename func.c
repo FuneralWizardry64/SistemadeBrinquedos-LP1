@@ -127,9 +127,9 @@ bool carregarProposta(Lista *l){
     char linha[512];
     while(fgets(linha,sizeof(linha),f)!=NULL){
         Proposta p= {0};
-        int lidos=sscanf(linha, "%d;%d;%d;%d;%d;%d;%74[^;];%d",
-                         &p.id,&p.idBrinquedo,&p.idInteressado,&p.periodo.dia,&p.periodo.mes,&p.periodo.ano,p.local,&p.status);
-        if(lidos!=8){
+        int lidos=sscanf(linha, "%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%74[^;];%d",
+                        &p.id,&p.idBrinquedo,&p.idInteressado,&p.idPertencente,&p.dataInicio.dia,&p.dataInicio.mes,&p.dataInicio.ano,&p.dataPrevista.dia,&p.dataPrevista.mes,&p.dataPrevista.ano,p.local,&p.status);
+        if(lidos!=12){
             continue;
         }
         if(!adicionarItem(l,&p)){
@@ -150,9 +150,10 @@ bool gravarProposta(const Lista *l){
 
     const Proposta *v=l->dados;
     for(int i=0;i<l->quantidade;i++){
-        fprintf(f,"%d;%d;%d;%d;%d;%d;%s;%d\n",
-                 v[i].id, v[i].idBrinquedo, v[i].idInteressado, v[i].periodo.dia,
-                 v[i].periodo.mes, v[i].periodo.ano, v[i].local,v[i].status);
+        fprintf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%s;%d\n",
+                 v[i].id, v[i].idBrinquedo, v[i].idInteressado, v[i].idPertencente, v[i].dataInicio.dia,
+                 v[i].dataInicio.mes, v[i].dataInicio.ano, v[i].dataInicio.dia,
+                 v[i].dataInicio.mes, v[i].dataInicio.ano, v[i].local,v[i].status);
     }
     fclose(f);
     return true;
@@ -305,6 +306,16 @@ Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome) {
     return NULL;
 }
 
+Usuario *buscarUsuarioPorId(const Lista *usuarios, const int id) {
+    Usuario *v = usuarios->dados;
+    for (int i = 0; i < usuarios->quantidade; i++) {
+        if (v[i].id == id) {
+            return &v[i];
+        }
+    }
+    return NULL;
+}
+
 Brinquedo *buscarBrinquedoPorId(const Lista *brinquedos, int id) {
     Brinquedo *v = brinquedos->dados;
     for (int i = 0; i < brinquedos->quantidade; i++) {
@@ -405,7 +416,7 @@ void exibirBrinquedos(Lista *brinquedos){
     printf("--------------------------------------\n");
 }
 
-bool verDetalhesBrinquedo(Lista *brinquedos){//pode-se transdormar em loop para ver detalhes de varios brinquedos, mas por enquanto vai ser apenas um
+bool verDetalhesBrinquedo(Lista *brinquedos, Lista *usuarios){//pode-se transdormar em loop para ver detalhes de varios brinquedos, mas por enquanto vai ser apenas um
     char id_procurado[10];
 
     // digita o id do brinquedo a ser buscado
@@ -419,18 +430,26 @@ bool verDetalhesBrinquedo(Lista *brinquedos){//pode-se transdormar em loop para 
         printf("Brinquedo nao encontrado.\n");
         return false;
     }
+
+    // busca o usuario pelo id
+    Usuario *usuarioPertencente = buscarUsuarioPorId(usuarios, brinquedo->idUsuario);
+    if (usuarioPertencente == NULL) {
+        printf("Usuário nao encontrado.\n");
+        return false;
+    }
     
     // exibe as informações
     printf("--------------------------------------\n");
     printf("Id: %d\n", brinquedo->id);
-    printf("Ofertante: %d\n", brinquedo->idUsuario);
+    printf("Ofertante: %s\n", usuarioPertencente->nomeUsuario);
     printf("Nome: %s\n", brinquedo->nome);
     printf("Descricao: %s\n", brinquedo->descricao);
     printf("Condicao: %s\n", brinquedo->condicao);
     printf("Foto: %s\n", brinquedo->foto);
+    return true;
 }
 
-bool manifestarInteresse(Lista *propostas, Usuario ativo) {
+bool manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo) {
     char escolha[2];
     printf("--------------------------------------\n");
     if(!lerTexto("Deseja manifestar interesse nesse brinquedo [S/N]: ", escolha, sizeof(escolha))) {
@@ -438,39 +457,90 @@ bool manifestarInteresse(Lista *propostas, Usuario ativo) {
     }
     
     if(strcmp(escolha, "S") == 0){
-        fazerNegociacao(propostas, ativo);
+        fazerNegociacao(propostas, brinquedos, ativo);
     }
 }
 
-bool fazerNegociacao(Lista *propostas, Usuario ativo) {
+bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo) {
     Proposta nova = {0};
     printf("Para marcar o dia para fazer a negociacao, favor informe;\n");
 
-    char id[10], dia[10], mes[10], ano[10];
+    char id[10], diaInicio[10], mesInicio[10], anoInicio[10], diaPrevista[10], mesPrevista[10], anoPrevista[10];
     
     if (!lerTexto("Id do brinquedo: ", id, sizeof(id)) ||
-        !lerTexto("Dia: ", dia, sizeof(dia)) || 
-        !lerTexto("Mes: ", mes, sizeof(mes)) ||
-        !lerTexto("Ano: ", ano, sizeof(ano)) ||
+        !lerTexto("Data de inicio dia: ", diaInicio, sizeof(diaInicio)) || 
+        !lerTexto("Data de inicio mes: ", mesInicio, sizeof(mesInicio)) ||
+        !lerTexto("Data de inicio ano: ", anoInicio, sizeof(anoInicio)) ||
+        !lerTexto("Data prevista para devolucao dia: ", diaPrevista, sizeof(diaPrevista)) || 
+        !lerTexto("Data prevista para devolucao mes: ", mesPrevista, sizeof(mesPrevista)) ||
+        !lerTexto("Data prevista para devolucao ano: ", anoPrevista, sizeof(anoPrevista)) ||
         !lerTexto("Local: ", nova.local, sizeof(nova.local))){
         return false;
     }
 
+    // busca pelo id o brinquedo
+    Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, atoi(id));
+    if (brinquedo == NULL) {
+        printf("Brinquedo nao encontrado.\n");
+        return false;
+    }
+
+    
     nova.id = proximoId(propostas);
     nova.idBrinquedo = (int) strtol(id, NULL, 10);
     nova.idInteressado = ativo.id;
-    nova.periodo.dia = (int) strtol(dia, NULL, 10);
-    nova.periodo.mes = (int) strtol(mes, NULL, 10);
-    nova.periodo.ano = (int) strtol(ano, NULL, 10);
+    nova.idPertencente = brinquedo->idUsuario;
+    nova.dataInicio.dia = (int) strtol(diaInicio, NULL, 10);
+    nova.dataInicio.mes = (int) strtol(mesInicio, NULL, 10);
+    nova.dataInicio.ano = (int) strtol(anoInicio, NULL, 10);
+    nova.dataPrevista.dia = (int) strtol(diaPrevista, NULL, 10);
+    nova.dataPrevista.mes = (int) strtol(mesPrevista, NULL, 10);
+    nova.dataPrevista.ano = (int) strtol(anoPrevista, NULL, 10);
+    nova.status = PENDENTE;
+    
+    if(nova.idInteressado == nova.idPertencente){
+        printf("Voce nao pode fazer proposta por um brinquedo seu.");
+        return false;
+    }
 
     if (!adicionarItem(propostas, &nova)) {
         printf("Erro de memoria!\n");
         return false;
     }
 
-    gravarProposta(propostas);
-
     printf("Negociacao realizada com sucesso! Favor aguardar a resposta do proprietario.\n");
+    return true;
+}
+
+bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, Usuario ativo){
+    Proposta *v = propostas->dados;
+    Proposta proposta;
+    for (int i = 0; i < propostas->quantidade; i++) {
+        proposta = v[i];
+        if (proposta.idPertencente == ativo.id) {
+            // busca pelo id o brinquedo
+            Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, proposta.idBrinquedo);
+            if (brinquedo == NULL) {
+                printf("Brinquedo nao encontrado.\n");
+                return false;
+            }
+            
+            // busca o usuario pelo id
+            Usuario *interessado = buscarUsuarioPorId(usuarios, proposta.idInteressado);
+            if (interessado == NULL) {
+                printf("Usuário interessado nao encontrado.\n");
+                return false;
+            }
+
+            printf("--------------------------------------\n");
+            printf("Brinquedo: %s\n", brinquedo->nome);
+            printf("Interessado: %s\n", interessado->nomeUsuario);
+            printf("Data de inicio: %d/%d/%d\n", proposta.dataInicio.dia, proposta.dataInicio.mes, proposta.dataInicio.ano);
+            printf("Data de prevista para devolucao: %d/%d/%d\n", proposta.dataPrevista.dia, proposta.dataPrevista.mes, proposta.dataPrevista.ano);
+            printf("Local: ", proposta.local);
+        }
+    }
+    return true;
 }
 
 void buscarOportunidade(Proposta proposta) {
