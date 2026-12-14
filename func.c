@@ -446,27 +446,29 @@ bool fazerNegociacao(Lista *propostas, Usuario ativo) {
     Proposta nova = {0};
     printf("Para marcar o dia para fazer a negociacao, favor informe;\n");
 
-    char id[10], dia[2], mes[2], ano[4];
+    char id[10], dia[10], mes[10], ano[10];
     
     if (!lerTexto("Id do brinquedo: ", id, sizeof(id)) ||
-        !lerTexto("Dia: ", dia, sizeof(int)) || 
-        !lerTexto("Mes: ", mes, sizeof(int)) ||
-        !lerTexto("Ano: ", ano, sizeof(int)) ||
+        !lerTexto("Dia: ", dia, sizeof(dia)) || 
+        !lerTexto("Mes: ", mes, sizeof(mes)) ||
+        !lerTexto("Ano: ", ano, sizeof(ano)) ||
         !lerTexto("Local: ", nova.local, sizeof(nova.local))){
         return false;
     }
 
     nova.id = proximoId(propostas);
-    nova.idBrinquedo = atoi(id);
+    nova.idBrinquedo = (int) strtol(id, NULL, 10);
     nova.idInteressado = ativo.id;
-    nova.periodo.dia = atoi(dia);
-    nova.periodo.mes = atoi(mes);
-    nova.periodo.ano = atoi(ano);
+    nova.periodo.dia = (int) strtol(dia, NULL, 10);
+    nova.periodo.mes = (int) strtol(mes, NULL, 10);
+    nova.periodo.ano = (int) strtol(ano, NULL, 10);
 
     if (!adicionarItem(propostas, &nova)) {
         printf("Erro de memoria!\n");
         return false;
     }
+
+    gravarProposta(propostas);
 
     printf("Negociacao realizada com sucesso! Favor aguardar a resposta do proprietario.\n");
 }
