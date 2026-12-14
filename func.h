@@ -103,12 +103,22 @@ void buscarOportunidade(Proposta proposta);
 void gerarCobranca(Emprestimo emprestimo);
 void gerarHistorico(Emprestimo emprestimo);
 void controlarEmprestimos(Emprestimo emprestimo);
-void gerarTabelaDisponibilidade(Brinquedo brinquedo);
-
+void gerarTabelaDisponibilidade(Lista *disponibilidade, Lista *usuarios, Usuario ativo, int op);
+bool lerTexto(const char *rotulo, char *dest, size_t tam);
+Disponibilidade *buscarDisponibilidade(Lista *l, int idUsuario);
+void exibirTabela(Disponibilidade *d);
+void mostrarInterseccao(const Disponibilidade *a, const Disponibilidade *b);
+void preencherDisponibilidade(Lista *l, int idUsuario);
 //listas
 bool criarLista(Lista *l, size_t tamanho);
 bool adicionarItem(Lista *l, const void *item);
 void liberarLista(Lista *l);
+void gerarTabelaDisponibilidade(Lista *disponibilidade, Lista *usuarios, Usuario ativo, int op);
+Disponibilidade *buscarDisponibilidade(Lista *l, int idUsuario);
+void exibirTabela(Disponibilidade *d);
+void mostrarInterseccao(const Disponibilidade *a, const Disponibilidade *b);
+void preencherDisponibilidade(Lista *l, int idUsuario);
+bool lerTexto(const char *rotulo, char *dest, size_t tam);
 
 //carregamento
 bool carregarBrinquedo(Lista *l);

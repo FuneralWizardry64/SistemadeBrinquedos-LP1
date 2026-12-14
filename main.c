@@ -59,7 +59,7 @@ int main()
         printf("[5] GERAR COBRANCA\n");
         printf("[6] GERAR HISTORICO DE EMPRESTIMOS\n");
         printf("[7] CONTROLAR EMPRESTIMOS\n");
-        printf("[8] GERAR TABELA DE DISPONIBILIDADE DE UM BRINQUEDO\n");
+        printf("[8] DISPONIBILIDADE DE UM BRINQUEDO\n");
         printf("[9] SAIR DO SISTEMA\n");
         printf("Selecione uma opcao: ");
         fgets(entrada, sizeof(entrada), stdin);
@@ -90,9 +90,22 @@ int main()
             case 7:
                 controlarEmprestimos(*(Emprestimo *)emprestimos.dados);
                 break;
-            case 8:
-                gerarTabelaDisponibilidade(*(Brinquedo *)brinquedos.dados);
+            case 8:{
+                char entradaDisp[16];
+                int opDisponibilidade;
+                do{
+                    printf("[1] PREENCHER OU EDITAR TABELA\n");
+                    printf("[2] VISUALIZAR TABELA\n");
+                    printf("[3] COMPARAR TABELA\n");
+                    printf("[0] VOLTAR\n");
+                    if (fgets(entradaDisp, sizeof(entradaDisp), stdin) == NULL) {
+                        break;
+                    }
+                    opDisponibilidade = atoi(entradaDisp);
+                    gerarTabelaDisponibilidade(&disponibilidade,&usuarios,usuario_ativo,opDisponibilidade);
+                }while(opDisponibilidade!=0);
                 break;
+            }
             case 9:
                 ativo = false;
                 break;
