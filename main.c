@@ -6,6 +6,7 @@
 //gcc *.c -o main.exe
 //main.exe
 int main() {
+    float preco_atraso = 1.0; // Exemplo de preço por dia de atraso, pode ser ajustado conforme a regra de negócio
     Lista usuarios, brinquedos, propostas, emprestimos, disponibilidade;
     if(!criarLista(&usuarios,sizeof(Usuario)) ||
         !criarLista(&brinquedos,sizeof(Brinquedo)) ||
@@ -63,9 +64,8 @@ int main() {
         printf("[2] VER BRINQUEDOS\n");
         printf("[3] VER PROPOSTAS\n");
         printf("[4] FINALIZAR EMPRESTIMO\n");
-        printf("[5] GERAR COBRANCA\n");
-        printf("[6] GERAR HISTORICO DE EMPRESTIMOS\n");
-        printf("[7] DISPONIBILIDADE DE UM BRINQUEDO\n");
+        printf("[5] GERAR HISTORICO DE EMPRESTIMOS\n");
+        printf("[6] DISPONIBILIDADE DE UM BRINQUEDO\n");
         printf("Selecione uma opcao: ");
         fgets(entrada, sizeof(entrada), stdin);
         escolha = atoi(entrada);
@@ -94,17 +94,15 @@ int main() {
                 break;
             case 4:
                 if(verEmprestimosporUsuario(&propostas, &brinquedos, &emprestimos, usuario_ativo)){
-                    finalizarEmprestimo(&emprestimos);
+                    finalizarEmprestimo(&emprestimos, preco_atraso);
                 }
+                gravarEmprestimo(&emprestimos);
                 break;
             case 5:
                 exibiridsemprestimos(&propostas, &brinquedos, &emprestimos);
                 while(verdetalhesEmprestimo(&emprestimos, &propostas, &brinquedos));
                 break;
-            case 6:
-                controlarEmprestimos(*(Emprestimo *)emprestimos.dados);
-                break;
-            case 7:{
+            case 6:{
                 char entradaDisp[16];
                 int opDisponibilidade;
                 do{
@@ -121,7 +119,7 @@ int main() {
                 break;
             }
             case 0:
-                ativo = false;
+                ativo = false;            
                 break;
             default:
                 printf("Opcao invalida!\n");

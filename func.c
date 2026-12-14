@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+static int calcularDiasAtraso(Data dataDevolucao, Data dataPrevista);
+
 bool criarLista(Lista *l,size_t tamanho){
     l->tamanho=tamanho;
     l->quantidade=0;
@@ -593,7 +595,7 @@ bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, U
 
     for (int i = 0; i < propostas->quantidade; i++) {
         proposta = v[i];
-        if ((proposta.idPertencente == ativo.id && proposta.status == 0) || (proposta.idInteressado == ativo.id && proposta.status == 0)) {
+        if (proposta.idInteressado == ativo.id && proposta.status == 0) {
             // busca pelo id o brinquedo
             Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, proposta.idBrinquedo);
             if (brinquedo == NULL) {
@@ -601,6 +603,30 @@ bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, U
                 return false;
             }
             
+            // busca o usuario pelo id
+            Usuario *dono = buscarUsuarioPorId(usuarios, brinquedo->idUsuario);
+            if (dono == NULL) {
+                printf("Usuário dono nao encontrado.\n");
+                return false;
+            }
+
+            printf("Id: %d\n", proposta.id);
+            printf("Brinquedo: %s\n", brinquedo->nome);
+            printf("Dono: %s\n", dono->nomeUsuario);
+            printf("Data de inicio: %d/%d/%d\n", proposta.dataInicio.dia, proposta.dataInicio.mes, proposta.dataInicio.ano);
+            printf("Data de prevista para devolucao: %d/%d/%d\n", proposta.dataPrevista.dia, proposta.dataPrevista.mes, proposta.dataPrevista.ano);
+            printf("Local: %s\n", proposta.local);
+            printf("--------------------------------------\n");
+            temPropostas = true;
+        }
+        else if (proposta.idPertencente == ativo.id && proposta.status == 0) {
+            // busca pelo id o brinquedo
+            Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, proposta.idBrinquedo);
+            if (brinquedo == NULL) {
+                printf("Brinquedo nao encontrado.\n");
+                return false;
+            }
+
             // busca o usuario pelo id
             Usuario *interessado = buscarUsuarioPorId(usuarios, proposta.idInteressado);
             if (interessado == NULL) {
@@ -688,8 +714,6 @@ bool verEmprestimosporUsuario(Lista *propostas, Lista *brinquedos, Lista *empres
             continue;
         }
 
-        printf("%d - %d\n", ativo.id, proposta->idPertencente);
-        printf("%d\n", emprestimo.devolvido);
         if(ativo.id == proposta->idPertencente && emprestimo.devolvido == 0){
             Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, proposta->idBrinquedo);
             if (brinquedo == NULL) {
@@ -705,12 +729,19 @@ bool verEmprestimosporUsuario(Lista *propostas, Lista *brinquedos, Lista *empres
         printf("Nenhum emprestimo ativo.\n");
         return false;
     }
+    
+    char entrada[10];
+    lerTexto("Deseja finalizar algum emprestimo? (S/N): ", entrada, sizeof(entrada));
+    if(strcmp(entrada, "N") == 0 || strcmp(entrada, "n") == 0){
+        return false;
+    }
+    
     printf("--------------------------------------\n");
     
     return true;
 }
 
-bool finalizarEmprestimo(Lista *emprestimos){
+bool finalizarEmprestimo(Lista *emprestimos, float preco_atraso){
     char id_emprestimo_busca[10];
 
     if(!lerTexto("Qual emprestimo voce deseja finaliza: ", id_emprestimo_busca, sizeof(id_emprestimo_busca))){
@@ -723,14 +754,57 @@ bool finalizarEmprestimo(Lista *emprestimos){
         printf("Emprestimo nao encontrado.\n");
         return false;
     }
+
+    char dia[10], mes[10], ano[10];
+    if(!lerTexto("Digite a data de devolucao (dia): ", dia, sizeof(dia)) ||
+       !lerTexto("Digite a data de devolucao (mes): ", mes, sizeof(mes)) ||
+       !lerTexto("Digite a data de devolucao (ano): ", ano, sizeof(ano))){
+        printf("Erro ao ler texto.\n");
+        return false;
+    }
+
+    emprestimo->dataDevolucao.dia = (int) strtol(dia, NULL, 10);
+    emprestimo->dataDevolucao.mes = (int) strtol(mes, NULL, 10);
+    emprestimo->dataDevolucao.ano = (int) strtol(ano, NULL, 10);
+    emprestimo->devolvido = true;
+    emprestimo->diasAtraso = calcularDiasAtraso(emprestimo->dataDevolucao, emprestimo->dataPrevista);
+    emprestimo->valorCobranca = emprestimo->diasAtraso * preco_atraso; // Exemplo de cálculo, pode ser ajustado conforme a regra de negócio
+    return true;
 }
 
-void buscarOportunidade(Proposta proposta) {
-    printf("Essa função ainda não foi feita.");
+int ehBissexto(int ano) {
+    return (ano % 4 == 0 && ano % 100 != 0) || (ano % 400 == 0);
+}
+long converterParaDias(Data d) {
+    int diasMes[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    long totalDias = 0;
+
+    // 1. Soma os dias de todos os anos até 2025
+    int a;
+    for (a = 2025; a < d.ano; a++) {
+        totalDias += ehBissexto(a) ? 366 : 365;
+    }
+
+    // 2. Soma os dias dos meses completos do ano atual
+    for (int m = 0; m < d.mes - 1; m++) {
+        totalDias += diasMes[m];
+    }
+
+    // Adiciona 1 dia se o ano atual for bissexto e já passou de fevereiro
+    if (d.mes > 2 && ehBissexto(d.ano)) {
+        totalDias += 1;
+    }
+
+    // 3. Soma os dias do mês atual
+    totalDias += d.dia;
+
+    return totalDias;
 }
 
-void gerarCobranca(Emprestimo emprestimo) {
-    printf("Essa função ainda não foi feita.");
+static int calcularDiasAtraso(Data dataDevolucao, Data dataPrevista) {
+    long diasDevolucao = converterParaDias(dataDevolucao);
+    long diasPrevista = converterParaDias(dataPrevista);
+    return (int)(diasDevolucao - diasPrevista);
 }
 
 void exibiridsemprestimos(Lista *propostas, Lista *brinquedos, Lista *emprestimos){
@@ -801,10 +875,6 @@ bool verdetalhesEmprestimo(Lista *emprestimos, Lista *propostas, Lista *brinqued
     printf("  Dias Atraso: %d\n", emprestimo->diasAtraso);
     printf("  Valor Cobranca: %.2f\n", emprestimo->valorCobranca);//verificar o que será
     return true;
-}
-
-void controlarEmprestimos(Emprestimo emprestimo){
-    printf("Essa função ainda não foi feita.");
 }
 
 void gerarTabelaDisponibilidade(Lista *disponibilidade, Lista *usuarios, Usuario ativo, int op){
