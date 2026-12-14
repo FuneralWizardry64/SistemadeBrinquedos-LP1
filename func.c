@@ -302,10 +302,21 @@ bool lerTexto(const char *rotulo, char *dest, size_t tam) {
 }
 
 Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome) {
-    Usuario *v = usuarios->dados;
+    Usuario *U = usuarios->dados;
     for (int i = 0; i < usuarios->quantidade; i++) {
-        if (strcmp(v[i].nomeUsuario, nome) == 0) {
-            return &v[i];
+        if (strcmp(U[i].nomeUsuario, nome) == 0) {
+            return &U[i];
+        }
+    }
+    return NULL;
+}
+
+Usuario *buscarUsuarioPorId(const Lista *usuarios, int id) {
+    Usuario *U = usuarios->dados;
+    int i;
+    for (i = 0; i < usuarios->quantidade; i++) {
+        if (U[i].id == id) {
+            return &U[i];
         }
     }
     return NULL;
@@ -313,7 +324,8 @@ Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome) {
 
 Brinquedo *buscarBrinquedoPorId(const Lista *brinquedos, int id) {
     Brinquedo *B = brinquedos->dados;
-    for (int i = 0; i < brinquedos->quantidade; i++) {
+    int i;
+    for (i = 0; i < brinquedos->quantidade; i++) {
         if (B[i].id == id) {
             return &B[i];
         }
@@ -323,7 +335,8 @@ Brinquedo *buscarBrinquedoPorId(const Lista *brinquedos, int id) {
 
 Proposta *buscarPropostaPorId(const Lista *propostas, int id) {
     Proposta *P = propostas->dados;
-    for (int i = 0; i < propostas->quantidade; i++) {
+    int i;
+    for (i = 0; i < propostas->quantidade; i++) {
         if (P[i].id == id) {
             return &P[i];
         }
@@ -333,37 +346,8 @@ Proposta *buscarPropostaPorId(const Lista *propostas, int id) {
 
 Emprestimo *buscarEmprestimoPorId(const Lista *emprestimos, int id) {
     Emprestimo *E = emprestimos->dados;
-    for (int i = 0; i < emprestimos->quantidade; i++) {
-        if (E[i].id == id) {
-            return &E[i];
-        }
-    }
-    return NULL;
-}
-
-Brinquedo *buscarBrinquedoPorId(const Lista *brinquedos, int id) {
-    Brinquedo *B = brinquedos->dados;
-    for (int i = 0; i < brinquedos->quantidade; i++) {
-        if (B[i].id == id) {
-            return &B[i];
-        }
-    }
-    return NULL;
-}
-
-Proposta *buscarPropostaPorId(const Lista *propostas, int id) {
-    Proposta *P = propostas->dados;
-    for (int i = 0; i < propostas->quantidade; i++) {
-        if (P[i].id == id) {
-            return &P[i];
-        }
-    }
-    return NULL;
-}
-
-Emprestimo *buscarEmprestimoPorId(const Lista *emprestimos, int id) {
-    Emprestimo *E = emprestimos->dados;
-    for (int i = 0; i < emprestimos->quantidade; i++) {
+    int i;
+    for (i = 0; i < emprestimos->quantidade; i++) {
         if (E[i].id == id) {
             return &E[i];
         }
@@ -535,9 +519,9 @@ bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo) {
     nova.id = proximoId(propostas);
     nova.idBrinquedo = (int) strtol(id, NULL, 10);
     nova.idInteressado = ativo.id;
-    nova.dataInicio.dia = (int) strtol(dia, NULL, 10);
-    nova.dataInicio.mes = (int) strtol(mes, NULL, 10);
-    nova.dataInicio.ano = (int) strtol(ano, NULL, 10);
+    nova.dataInicio.dia = (int) strtol(diaInicio, NULL, 10);
+    nova.dataInicio.mes = (int) strtol(mesInicio, NULL, 10);
+    nova.dataInicio.ano = (int) strtol(anoInicio, NULL, 10);
 
     if (!adicionarItem(propostas, &nova)) {
         printf("Erro de memoria!\n");

@@ -29,6 +29,7 @@ int main()
         printf("Bem vindo ao sistema de troca de brinquedos!\n");
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
         printf("--------------------------------------\n");
+        printf("[0] SAIR DO SISTEMA\n");
         printf("[1] FAZER LOGIN\n");
         printf("[2] NOVO USUARIO\n");
         printf("Selecione uma opcao: ");
@@ -44,6 +45,8 @@ int main()
                 ativo = cadastrarUsuario(&usuarios,&usuario_ativo);
                 if(ativo) gravarUsuario(&usuarios);
                 break;
+            case 0:
+                return 0;
             default:
                 printf("Opcao invalida!\n");
                 break;
@@ -56,6 +59,7 @@ int main()
     while (ativo) {
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
         printf("--------------------------------------\n");
+        printf("[0] SAIR DO SISTEMA\n");
         printf("[1] CADASTRAR BRINQUEDO\n");
         printf("[2] VER BRINQUEDOS\n");
         printf("[3] VER PROPOSTAS\n");
@@ -64,7 +68,6 @@ int main()
         printf("[6] GERAR HISTORICO DE EMPRESTIMOS\n");
         printf("[7] CONTROLAR EMPRESTIMOS\n");
         printf("[8] DISPONIBILIDADE DE UM BRINQUEDO\n");
-        printf("[9] SAIR DO SISTEMA\n");
         printf("Selecione uma opcao: ");
         fgets(entrada, sizeof(entrada), stdin);
         escolha = atoi(entrada);
@@ -115,7 +118,7 @@ int main()
                 }while(opDisponibilidade!=0);
                 break;
             }
-            case 9:
+            case 0:
                 ativo = false;
                 break;
             default:
