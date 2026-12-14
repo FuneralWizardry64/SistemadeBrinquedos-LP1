@@ -180,7 +180,7 @@ bool carregarEmprestimo(Lista *l) {
                            &e.dataInicio.dia, &e.dataInicio.mes, &e.dataInicio.ano,
                            &e.dataPrevista.dia, &e.dataPrevista.mes, &e.dataPrevista.ano,
                            &e.dataDevolucao.dia, &e.dataDevolucao.mes, &e.dataDevolucao.ano,
-                           &devolvido, &e.diasAtraso, &e.valorCobranca);
+                           &e.devolvido, &e.diasAtraso, &e.valorCobranca);
         if (lidos != 14) {
             continue;           
         }
@@ -282,7 +282,6 @@ int proximoId(const Lista *l) {
     }
     return maior + 1;
 }
-//
 
 bool lerTexto(const char *rotulo, char *dest, size_t tam) {
     printf("%s", rotulo);
@@ -567,9 +566,14 @@ bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo) {
     nova.id = proximoId(propostas);
     nova.idBrinquedo = (int) strtol(id, NULL, 10);
     nova.idInteressado = ativo.id;
+    nova.idPertencente = brinquedo->idUsuario;
     nova.dataInicio.dia = (int) strtol(diaInicio, NULL, 10);
     nova.dataInicio.mes = (int) strtol(mesInicio, NULL, 10);
     nova.dataInicio.ano = (int) strtol(anoInicio, NULL, 10);
+    nova.dataPrevista.dia = (int) strtol(diaPrevista, NULL, 10);
+    nova.dataPrevista.mes = (int) strtol(mesPrevista, NULL, 10);
+    nova.dataPrevista.ano = (int) strtol(anoPrevista, NULL, 10);
+    nova.status = PENDENTE;
 
     if (!adicionarItem(propostas, &nova)) {
         printf("Erro de memoria!\n");
@@ -583,9 +587,11 @@ bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo) {
 bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, Usuario ativo){
     Proposta *v = propostas->dados;
     Proposta proposta;
+    bool temPropostas = false;
+
     for (int i = 0; i < propostas->quantidade; i++) {
         proposta = v[i];
-        if (proposta.idPertencente == ativo.id) {
+        if (proposta.idPertencente == ativo.id && proposta.status == 0) {
             // busca pelo id o brinquedo
             Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, proposta.idBrinquedo);
             if (brinquedo == NULL) {
@@ -600,14 +606,65 @@ bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, U
                 return false;
             }
 
-            printf("--------------------------------------\n");
+            printf("Id: %d\n", proposta.id);
             printf("Brinquedo: %s\n", brinquedo->nome);
             printf("Interessado: %s\n", interessado->nomeUsuario);
             printf("Data de inicio: %d/%d/%d\n", proposta.dataInicio.dia, proposta.dataInicio.mes, proposta.dataInicio.ano);
             printf("Data de prevista para devolucao: %d/%d/%d\n", proposta.dataPrevista.dia, proposta.dataPrevista.mes, proposta.dataPrevista.ano);
-            printf("Local: ", proposta.local);
+            printf("Local: %s\n", proposta.local);
+            printf("--------------------------------------\n");
+            temPropostas = true;
         }
+
     }
+    if(!temPropostas){
+        printf("NENHUMA PROPOSTA PENDENTE.\n");
+        return false;
+    }
+    return true;
+}
+
+bool gerenciarPropostas(Lista *propostas, Lista *emprestimos){
+    char id_proposta_busca[10];
+    char decisao[10];
+    
+    if(!lerTexto("Qual proposta voce deseja responder (digite o id): ", id_proposta_busca, sizeof(id_proposta_busca))){
+        return false;
+    }
+    
+    // busca a proposta pelo id
+    Proposta *proposta = buscarPropostaPorId(propostas, atoi(id_proposta_busca));
+    if (proposta == NULL) {
+        printf("Proposta nao encontrado.\n");
+        return false;
+    }
+    
+    if(!lerTexto("Aceitar proposta [S/N]? ", decisao, sizeof(decisao))){
+        return false;
+    }
+
+    if(strcmp(decisao, "S")==0){
+        Emprestimo novo = {0};
+        proposta->status = ACEITA;
+        novo.id = proximoId(emprestimos);
+        novo.idProposta = proposta->id;
+        novo.dataInicio = proposta->dataInicio;
+        novo.dataPrevista = proposta->dataPrevista;
+        novo.dataDevolucao.dia = 0;
+        novo.dataDevolucao.mes = 0;
+        novo.dataDevolucao.ano = 0;
+        novo.devolvido = false;
+        novo.diasAtraso = 0;
+        novo.valorCobranca = 0;
+
+        if (!adicionarItem(emprestimos, &novo)) {
+            printf("Erro de memoria!\n");
+            return false;
+        }
+    }else if(strcmp(decisao, "N")==0){
+        proposta->status = RECUSADA;
+    }
+
     return true;
 }
 
