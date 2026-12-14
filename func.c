@@ -38,7 +38,7 @@ bool adicionarItem(Lista *l, const void *item){
 
 //carregamento e gravacao dos arquivos-brinquedo
 bool carregarBrinquedo(Lista *l){
-    FILE *f =fopen("dados/brinquedos.txt","r");
+    FILE *f =fopen("dados/brinquedos.csv","r");
     if(f==NULL){
         return true;
     }
@@ -61,7 +61,7 @@ bool carregarBrinquedo(Lista *l){
 }
 
 bool gravarBrinquedo(const Lista *l){
-    FILE *f=fopen("dados/brinquedos.txt","w");
+    FILE *f=fopen("dados/brinquedos.csv","w");
     if(f==NULL){
         printf("Erro ao gravar brinquedo!\n");
         return false;
@@ -79,7 +79,7 @@ bool gravarBrinquedo(const Lista *l){
 
 //carregamento e gravacao dos arquivos - usuarios
 bool carregarUsuario(Lista *l){
-    FILE *f =fopen("dados/usuarios.txt","r");
+    FILE *f =fopen("dados/usuarios.csv","r");
     if(f==NULL){
         return true;
     }
@@ -102,7 +102,7 @@ bool carregarUsuario(Lista *l){
 }
 
 bool gravarUsuario(const Lista *l){
-    FILE *f=fopen("dados/usuarios.txt","w");
+    FILE *f=fopen("dados/usuarios.csv","w");
     if(f==NULL){
         printf("Erro ao gravar usuarios!\n");
         return false;
@@ -119,7 +119,7 @@ bool gravarUsuario(const Lista *l){
 
 //carregamento e gravacao dos arquivos - propostas
 bool carregarProposta(Lista *l){
-    FILE *f =fopen("dados/propostas.txt","r");
+    FILE *f =fopen("dados/propostas.csv","r");
     if(f==NULL){
         return true;
     }
@@ -142,7 +142,7 @@ bool carregarProposta(Lista *l){
 }
 
 bool gravarProposta(const Lista *l){
-    FILE *f=fopen("dados/propostas.txt","w");
+    FILE *f=fopen("dados/propostas.csv","w");
     if(f==NULL){
         printf("Erro ao gravar proposta!\n");
         return false;
@@ -160,7 +160,7 @@ bool gravarProposta(const Lista *l){
 
 //carregamento e gravacao dos arquivos - emprestimos
 bool carregarEmprestimo(Lista *l) {
-    FILE *f = fopen("dados/emprestimos.txt", "r");
+    FILE *f = fopen("dados/emprestimos.csv", "r");
     if (f == NULL) {
         return true;            
     }
@@ -187,7 +187,7 @@ bool carregarEmprestimo(Lista *l) {
 }
 
 bool gravarEmprestimo(const Lista *l) {
-    FILE *f = fopen("dados/emprestimos.txt", "w");
+    FILE *f = fopen("dados/emprestimos.csv", "w");
     if (f == NULL) {
         printf("Erro ao gravar emprestimos!\n");
         return false;
@@ -208,7 +208,7 @@ bool gravarEmprestimo(const Lista *l) {
 
 //carregamento e gravacao dos arquivos - disponibilidade
 bool carregarDisponibilidade(Lista *l) {
-    FILE *f = fopen("dados/disponibilidades.txt", "r");
+    FILE *f = fopen("dados/disponibilidades.csv", "r");
     if (f == NULL) {
         return true;            
     }
@@ -236,7 +236,7 @@ bool carregarDisponibilidade(Lista *l) {
 }
 
 bool gravarDisponibilidade(const Lista *l) {
-    FILE *f = fopen("dados/disponibilidades.txt", "w");
+    FILE *f = fopen("dados/disponibilidades.csv", "w");
     if (f == NULL) {
         printf("Erro ao gravar disponibilidades!\n");
         return false;
