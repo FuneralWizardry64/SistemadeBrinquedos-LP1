@@ -41,7 +41,7 @@ typedef struct{
     char descricao[200];
     char foto[75];// caminho da foto, nao sei como seria implementar isso
     char condicao[50];
-    int situacao;
+    bool situacao;
 }Brinquedo;
 
 typedef struct{
@@ -99,6 +99,7 @@ bool cadastrarBrinquedo(Lista *brinquedos, Usuario ativo);
 Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome);
 int proximoId(const Lista *l);
 void exibirBrinquedos(Lista *brinquedos);
+void exibirbrinquedospornome(Lista *brinquedos);
 bool verDetalhesBrinquedo(Lista *brinquedos, Lista *usuarios);
 bool manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo);
 bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo);
@@ -119,12 +120,6 @@ void preencherDisponibilidade(Lista *l, int idUsuario);
 bool criarLista(Lista *l, size_t tamanho);
 bool adicionarItem(Lista *l, const void *item);
 void liberarLista(Lista *l);
-void gerarTabelaDisponibilidade(Lista *disponibilidade, Lista *usuarios, Usuario ativo, int op);
-Disponibilidade *buscarDisponibilidade(Lista *l, int idUsuario);
-void exibirTabela(Disponibilidade *d);
-void mostrarInterseccao(const Disponibilidade *a, const Disponibilidade *b);
-void preencherDisponibilidade(Lista *l, int idUsuario);
-bool lerTexto(const char *rotulo, char *dest, size_t tam);
 
 //carregamento
 bool carregarBrinquedo(Lista *l);

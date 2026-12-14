@@ -46,11 +46,13 @@ bool carregarBrinquedo(Lista *l){
     char linha[512];
     while(fgets(linha,sizeof(linha),f)!=NULL){
         Brinquedo b= {0};
+        int situacao;
         int lidos=sscanf(linha, "%d;%d;%49[^;];%199[^;];%74[^;];%49[^;];%d",
-                         &b.id,&b.idUsuario,b.nome,b.descricao,b.foto,b.condicao,&b.situacao);
+                         &b.id,&b.idUsuario,b.nome,b.descricao,b.foto,b.condicao,&situacao);
         if(lidos!=7){
             continue;
         }
+        b.situacao = situacao != 0;
         if(!adicionarItem(l,&b)){
             fclose(f);
             return false;
@@ -301,20 +303,21 @@ bool lerTexto(const char *rotulo, char *dest, size_t tam) {
 }
 
 Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome) {
-    Usuario *v = usuarios->dados;
+    Usuario *U = usuarios->dados;
     for (int i = 0; i < usuarios->quantidade; i++) {
-        if (strcmp(v[i].nomeUsuario, nome) == 0) {
-            return &v[i];
+        if (strcmp(U[i].nomeUsuario, nome) == 0) {
+            return &U[i];
         }
     }
     return NULL;
 }
 
-Usuario *buscarUsuarioPorId(const Lista *usuarios, const int id) {
-    Usuario *v = usuarios->dados;
-    for (int i = 0; i < usuarios->quantidade; i++) {
-        if (v[i].id == id) {
-            return &v[i];
+Usuario *buscarUsuarioPorId(const Lista *usuarios, int id) {
+    Usuario *U = usuarios->dados;
+    int i;
+    for (i = 0; i < usuarios->quantidade; i++) {
+        if (U[i].id == id) {
+            return &U[i];
         }
     }
     return NULL;
@@ -322,7 +325,8 @@ Usuario *buscarUsuarioPorId(const Lista *usuarios, const int id) {
 
 Brinquedo *buscarBrinquedoPorId(const Lista *brinquedos, int id) {
     Brinquedo *B = brinquedos->dados;
-    for (int i = 0; i < brinquedos->quantidade; i++) {
+    int i;
+    for (i = 0; i < brinquedos->quantidade; i++) {
         if (B[i].id == id) {
             return &B[i];
         }
@@ -332,7 +336,8 @@ Brinquedo *buscarBrinquedoPorId(const Lista *brinquedos, int id) {
 
 Proposta *buscarPropostaPorId(const Lista *propostas, int id) {
     Proposta *P = propostas->dados;
-    for (int i = 0; i < propostas->quantidade; i++) {
+    int i;
+    for (i = 0; i < propostas->quantidade; i++) {
         if (P[i].id == id) {
             return &P[i];
         }
@@ -342,7 +347,8 @@ Proposta *buscarPropostaPorId(const Lista *propostas, int id) {
 
 Emprestimo *buscarEmprestimoPorId(const Lista *emprestimos, int id) {
     Emprestimo *E = emprestimos->dados;
-    for (int i = 0; i < emprestimos->quantidade; i++) {
+    int i;
+    for (i = 0; i < emprestimos->quantidade; i++) {
         if (E[i].id == id) {
             return &E[i];
         }
@@ -417,7 +423,7 @@ bool cadastrarBrinquedo(Lista *brinquedos, Usuario ativo) {
 
     novo.id = proximoId(brinquedos);
     novo.idUsuario = ativo.id;
-    novo.situacao = DISPONIVEL;
+    novo.situacao = true; // Disponível por padrão
 
     if (!adicionarItem(brinquedos, &novo)) {
         printf("Erro de memoria!\n");
@@ -431,13 +437,59 @@ bool cadastrarBrinquedo(Lista *brinquedos, Usuario ativo) {
 void exibirBrinquedos(Lista *brinquedos){
     Brinquedo *dados = brinquedos->dados;
     Brinquedo brinquedo;
+    printf("Deseja ver todos os brinquedos? ou somente os disponiveis? ou somente os indisponiveis?(digite 0 para todos, 1 para disponiveis, 2 para indisponiveis): ");
+    int opcao, i;
+    scanf("%d", &opcao);
     printf("Lista de Brinquedos\n");
     printf("--------------------------------------\n");
-    for(int i=0; i<brinquedos->quantidade; i++){
-        brinquedo = dados[i];
-        printf("[%d] %s\n", brinquedo.id ,brinquedo.nome);
+    if (opcao == 0){
+        for(i=0; i<brinquedos->quantidade; i++){
+            brinquedo = dados[i];  
+            printf("[%d] %s - %s\n", brinquedo.id, brinquedo.nome, brinquedo.situacao ? "Disponivel" : "Indisponivel");
+        }
+    } else if (opcao == 1){
+        for (i=0; i<brinquedos->quantidade; i++){
+            brinquedo = dados[i];
+            if (brinquedo.situacao == true){
+                printf("[%d] %s - Disponivel\n", brinquedo.id, brinquedo.nome);
+            }
+        }
+    } else if (opcao == 2){
+        for (i=0; i<brinquedos->quantidade; i++){
+            brinquedo = dados[i];
+            if (brinquedo.situacao == false){
+                printf("[%d] %s - Indisponivel\n", brinquedo.id, brinquedo.nome);
+            }
+        }
+    } else {
+        printf("Opcao invalida!\n");
     }
     printf("--------------------------------------\n");
+}
+void exibirbrinquedospornome(Lista *brinquedos) {
+    char resposta[4]; 
+    fgets(resposta, sizeof(resposta), stdin);
+    if (!lerTexto("Deseja ver os brinquedos com determinado nome?[S/N]: ", resposta, sizeof(resposta))) {
+        printf("Entrada invalida!\n");
+        return;
+    }
+    if (strcmp(resposta, "N") == 0) {
+        return;
+    }
+    else if (strcmp(resposta, "S") == 0) {
+        char nome[50];
+        if (!lerTexto("Digite o nome do brinquedo que deseja buscar: ", nome, sizeof(nome))) {
+            printf("Entrada invalida!\n");
+            return;
+        }
+        Brinquedo *dados = brinquedos->dados;
+        for (int i = 0; i < brinquedos->quantidade; i++) {
+            Brinquedo brinquedo = dados[i];
+            if (strcmp(brinquedo.nome, nome) == 0) {
+                printf("[%d] %s - %s\n", brinquedo.id, brinquedo.nome, brinquedo.situacao ? "Disponivel" : "Indisponivel");
+            }
+        }
+    }
 }
 
 bool verDetalhesBrinquedo(Lista *brinquedos, Lista *usuarios){//pode-se transdormar em loop para ver detalhes de varios brinquedos, mas por enquanto vai ser apenas um
