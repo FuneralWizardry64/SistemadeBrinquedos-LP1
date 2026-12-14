@@ -45,15 +45,15 @@ int main()
                 break;
         }
     }
+    printf("Usuario logado: %s\n", usuario_ativo.nomeUsuario);
 
     //int n_brinquedos = 0;
     //Brinquedo temp_brinquedo ={0};
     while (ativo) {
-        printf("Usuario logado: %s\n", usuario_ativo.nomeUsuario);
         printf("Para continuar, favor selecione uma das opcoes abaixo:\n");
         printf("--------------------------------------\n");
         printf("[1] CADASTRAR BRINQUEDO\n");
-        printf("[2] MANIFESTAR INTERESSE EM UM BRINQUEDO\n");
+        printf("[2] VER BRINQUEDOS\n");
         printf("[3] FAZER NEGOCIACAO\n");
         printf("[4] BUSCAR OPORTUNIDADE\n");
         printf("[5] GERAR COBRANCA\n");
@@ -73,10 +73,12 @@ int main()
                 }
                 break;
             case 2:
-                manifestarInteresse(*(Proposta *)propostas.dados);//como deve funcionar a manifestação de interesse?
+                exibirBrinquedos(&brinquedos);
+                verDetalhesBrinquedo(&brinquedos);
+                manifestarInteresse(&propostas, usuario_ativo);
                 break;
             case 3:
-                fazerNegociacao((Proposta *)propostas.dados);
+                // fazerNegociacao((Proposta *)propostas.dados);
                 break;
             case 4:
                 buscarOportunidade(*(Proposta *)propostas.dados);

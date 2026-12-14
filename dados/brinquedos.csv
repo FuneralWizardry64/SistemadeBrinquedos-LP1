@@ -1,0 +1,5 @@
+id;idUsuario;nome;descricao;link;avaliacao;disponivel
+1;1;Ted;Ursinho de Pelucia;linkImaginario.com;Boa;1
+2;4;Boneca Azul;Um boneco do mac steel azul;https://aqui;Um tanto velho, mas ainda muito bom;1
+3;5;Teste1;Teste2;Teste3;Teste4;1
+4;4;Chuck;Brinquedo;Nao;Talvez;1

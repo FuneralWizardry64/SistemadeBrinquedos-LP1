@@ -31,15 +31,14 @@ bool adicionarItem(Lista *l, const void *item){
        l->dados=tmp;
        l->capacidade=novaCap;
     }
-    memcpy((char *)l->dados+l->quantidade *l->tamanho, item, l->tamanho);
+    memcpy((char *)l->dados+((l->quantidade*l->tamanho)*sizeof(char)), item, l->tamanho);
     l->quantidade++;
     return true;
 }
 
-
 //carregamento e gravacao dos arquivos-brinquedo
 bool carregarBrinquedo(Lista *l){
-    FILE *f =fopen("dados/brinquedos.txt","r");
+    FILE *f =fopen("dados/brinquedos.csv","r");
     if(f==NULL){
         return true;
     }
@@ -62,7 +61,7 @@ bool carregarBrinquedo(Lista *l){
 }
 
 bool gravarBrinquedo(const Lista *l){
-    FILE *f=fopen("dados/brinquedos.txt","w");
+    FILE *f=fopen("dados/brinquedos.csv","w");
     if(f==NULL){
         printf("Erro ao gravar brinquedo!\n");
         return false;
@@ -80,7 +79,7 @@ bool gravarBrinquedo(const Lista *l){
 
 //carregamento e gravacao dos arquivos - usuarios
 bool carregarUsuario(Lista *l){
-    FILE *f =fopen("dados/usuarios.txt","r");
+    FILE *f =fopen("dados/usuarios.csv","r");
     if(f==NULL){
         return true;
     }
@@ -103,7 +102,7 @@ bool carregarUsuario(Lista *l){
 }
 
 bool gravarUsuario(const Lista *l){
-    FILE *f=fopen("dados/usuarios.txt","w");
+    FILE *f=fopen("dados/usuarios.csv","w");
     if(f==NULL){
         printf("Erro ao gravar usuarios!\n");
         return false;
@@ -120,7 +119,7 @@ bool gravarUsuario(const Lista *l){
 
 //carregamento e gravacao dos arquivos - propostas
 bool carregarProposta(Lista *l){
-    FILE *f =fopen("dados/propostas.txt","r");
+    FILE *f =fopen("dados/propostas.csv","r");
     if(f==NULL){
         return true;
     }
@@ -143,7 +142,7 @@ bool carregarProposta(Lista *l){
 }
 
 bool gravarProposta(const Lista *l){
-    FILE *f=fopen("dados/propostas.txt","w");
+    FILE *f=fopen("dados/propostas.csv","w");
     if(f==NULL){
         printf("Erro ao gravar proposta!\n");
         return false;
@@ -158,9 +157,10 @@ bool gravarProposta(const Lista *l){
     fclose(f);
     return true;
 }
+
 //carregamento e gravacao dos arquivos - emprestimos
 bool carregarEmprestimo(Lista *l) {
-    FILE *f = fopen("dados/emprestimos.txt", "r");
+    FILE *f = fopen("dados/emprestimos.csv", "r");
     if (f == NULL) {
         return true;            
     }
@@ -187,7 +187,7 @@ bool carregarEmprestimo(Lista *l) {
 }
 
 bool gravarEmprestimo(const Lista *l) {
-    FILE *f = fopen("dados/emprestimos.txt", "w");
+    FILE *f = fopen("dados/emprestimos.csv", "w");
     if (f == NULL) {
         printf("Erro ao gravar emprestimos!\n");
         return false;
@@ -208,7 +208,7 @@ bool gravarEmprestimo(const Lista *l) {
 
 //carregamento e gravacao dos arquivos - disponibilidade
 bool carregarDisponibilidade(Lista *l) {
-    FILE *f = fopen("dados/disponibilidades.txt", "r");
+    FILE *f = fopen("dados/disponibilidades.csv", "r");
     if (f == NULL) {
         return true;            
     }
@@ -236,7 +236,7 @@ bool carregarDisponibilidade(Lista *l) {
 }
 
 bool gravarDisponibilidade(const Lista *l) {
-    FILE *f = fopen("dados/disponibilidades.txt", "w");
+    FILE *f = fopen("dados/disponibilidades.csv", "w");
     if (f == NULL) {
         printf("Erro ao gravar disponibilidades!\n");
         return false;
@@ -262,24 +262,7 @@ void liberarLista(Lista *l){
     l->quantidade=0;
     l->capacidade=0;
 }
-/*
-int gerarId(FILE *arquivo) {
-    char linha[100];
-    int id;
-    int maiorId = 0;
 
-    rewind(arquivo);
-
-    while (fgets(linha, sizeof(linha), arquivo) != NULL) {
-        if (sscanf(linha, "%d;", &id) == 1) {
-            if (id > maiorId) {
-                maiorId = id;
-            }
-        }
-    }
-
-    return maiorId + 1;
-}*/
 //vai substituir gerarId
 int proximoId(const Lista *l) {
     int maior = 0;
@@ -314,6 +297,16 @@ Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome) {
     Usuario *v = usuarios->dados;
     for (int i = 0; i < usuarios->quantidade; i++) {
         if (strcmp(v[i].nomeUsuario, nome) == 0) {
+            return &v[i];
+        }
+    }
+    return NULL;
+}
+
+Brinquedo *buscarBrinquedoPorId(const Lista *brinquedos, int id) {
+    Brinquedo *v = brinquedos->dados;
+    for (int i = 0; i < brinquedos->quantidade; i++) {
+        if (v[i].id == id) {
             return &v[i];
         }
     }
@@ -396,29 +389,85 @@ bool cadastrarBrinquedo(Lista *brinquedos, Usuario ativo) {
     printf("Brinquedo cadastrado com sucesso! Situacao: Disponivel\n");
     return true;
 }
-void manifestarInteresse(Proposta proposta) {
-    printf("Para manifestar interesse, favor informe;\nPeriodo:\n");
-    printf("Dia: ");
-    scanf("%d", &proposta.periodo.dia);
-    printf("Mes: ");
-    scanf("%d", &proposta.periodo.mes);
-    printf("Ano: ");
-    scanf("%d", &proposta.periodo.ano);
-    printf("Local:\n");
-    fgets(proposta.local, sizeof(proposta.local), stdin);
-    printf("Interesse manifestado com sucesso!\n");
+
+// exibe uma lista de brinquedos na tela
+void exibirBrinquedos(Lista *brinquedos){
+    Brinquedo *dados = brinquedos->dados;
+    Brinquedo brinquedo;
+    printf("Lista de Brinquedos\n");
+    printf("--------------------------------------\n");
+    for(int i=0; i<brinquedos->quantidade; i++){
+        brinquedo = dados[i];
+        printf("[%d] %s\n", brinquedo.id ,brinquedo.nome);
+    }
+    printf("--------------------------------------\n");
 }
 
-void fazerNegociacao(Proposta *proposta) {
-    printf("Para marcar o dia para fazer a negociacao, favor informe;\nPeriodo:\n");
-    printf("Dia: ");
-    scanf("%d", &proposta->periodo.dia);
-    printf("Mes: ");
-    scanf("%d", &proposta->periodo.mes);
-    printf("Ano: ");
-    scanf("%d", &proposta->periodo.ano);
-    printf("Local:\n");
-    fgets(proposta->local, sizeof(proposta->local), stdin);
+bool verDetalhesBrinquedo(Lista *brinquedos){//pode-se transdormar em loop para ver detalhes de varios brinquedos, mas por enquanto vai ser apenas um
+    char id_procurado[10];
+
+    // digita o id do brinquedo a ser buscado
+    if (!lerTexto("Qual brinquedo voce deseja ver os detalhes (digite o id): ", id_procurado, sizeof(int))) {
+        return false;
+    }
+    
+    // busca pelo id o brinquedo
+    Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, atoi(id_procurado));
+    if (brinquedo == NULL) {
+        printf("Brinquedo nao encontrado.\n");
+        return false;
+    }
+    
+    // exibe as informações
+    printf("--------------------------------------\n");
+    printf("Id: %d\n", brinquedo->id);
+    printf("Ofertante: %d\n", brinquedo->idUsuario);
+    printf("Nome: %s\n", brinquedo->nome);
+    printf("Descricao: %s\n", brinquedo->descricao);
+    printf("Condicao: %s\n", brinquedo->condicao);
+    printf("Foto: %s\n", brinquedo->foto);
+}
+
+bool manifestarInteresse(Lista *propostas, Usuario ativo) {
+    char escolha[2];
+    printf("--------------------------------------\n");
+    if(!lerTexto("Deseja manifestar interesse nesse brinquedo [S/N]: ", escolha, sizeof(escolha))) {
+        return false;
+    }
+    
+    if(strcmp(escolha, "S") == 0){
+        fazerNegociacao(propostas, ativo);
+    }
+}
+
+bool fazerNegociacao(Lista *propostas, Usuario ativo) {
+    Proposta nova = {0};
+    printf("Para marcar o dia para fazer a negociacao, favor informe;\n");
+
+    char id[10], dia[10], mes[10], ano[10];
+    
+    if (!lerTexto("Id do brinquedo: ", id, sizeof(id)) ||
+        !lerTexto("Dia: ", dia, sizeof(dia)) || 
+        !lerTexto("Mes: ", mes, sizeof(mes)) ||
+        !lerTexto("Ano: ", ano, sizeof(ano)) ||
+        !lerTexto("Local: ", nova.local, sizeof(nova.local))){
+        return false;
+    }
+
+    nova.id = proximoId(propostas);
+    nova.idBrinquedo = (int) strtol(id, NULL, 10);
+    nova.idInteressado = ativo.id;
+    nova.periodo.dia = (int) strtol(dia, NULL, 10);
+    nova.periodo.mes = (int) strtol(mes, NULL, 10);
+    nova.periodo.ano = (int) strtol(ano, NULL, 10);
+
+    if (!adicionarItem(propostas, &nova)) {
+        printf("Erro de memoria!\n");
+        return false;
+    }
+
+    gravarProposta(propostas);
+
     printf("Negociacao realizada com sucesso! Favor aguardar a resposta do proprietario.\n");
 }
 
