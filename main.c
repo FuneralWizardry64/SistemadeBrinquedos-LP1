@@ -5,8 +5,7 @@
 
 //gcc *.c -o main.exe
 //main.exe
-int main()
-{
+int main() {
     Lista usuarios, brinquedos, propostas, emprestimos, disponibilidade;
     if(!criarLista(&usuarios,sizeof(Usuario)) ||
         !criarLista(&brinquedos,sizeof(Brinquedo)) ||
@@ -81,6 +80,7 @@ int main()
                 break;
             case 2:
                 exibirBrinquedos(&brinquedos);
+                exibirbrinquedospornome(&brinquedos);
                 if(verDetalhesBrinquedo(&brinquedos, &usuarios)){
                     manifestarInteresse(&propostas, &brinquedos, usuario_ativo);
                     gravarProposta(&propostas);
