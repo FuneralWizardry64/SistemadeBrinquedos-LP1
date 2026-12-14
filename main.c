@@ -83,8 +83,12 @@ int main()
                     gravarProposta(&propostas);
                 }
                 break;
-            case 3:
-                verPropostasUsuario(&propostas, &brinquedos, &usuarios, usuario_ativo);
+                case 3:
+                if(verPropostasUsuario(&propostas, &brinquedos, &usuarios, usuario_ativo)){
+                    gerenciarPropostas(&propostas, &emprestimos);
+                }
+                gravarProposta(&propostas);
+                gravarEmprestimo(&emprestimos);
                 break;
             case 4:
                 buscarOportunidade(*(Proposta *)propostas.dados);

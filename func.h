@@ -103,6 +103,7 @@ bool verDetalhesBrinquedo(Lista *brinquedos, Lista *usuarios);
 bool manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo);
 bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo);
 bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, Usuario ativo);
+bool gerenciarPropostas(Lista *propostas, Lista *emprestimos);
 void buscarOportunidade(Proposta proposta);
 void gerarCobranca(Emprestimo emprestimo);
 void exibiridsemprestimos(Lista *propostas, Lista *brinquedos, Lista *emprestimos);
