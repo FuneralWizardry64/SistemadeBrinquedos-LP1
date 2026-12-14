@@ -133,9 +133,9 @@ bool carregarProposta(Lista *l){
     char linha[512];
     while(fgets(linha,sizeof(linha),f)!=NULL){
         Proposta p= {0};
-        int lidos=sscanf(linha, "%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%74[^;];%d",
-                         &p.id,&p.idBrinquedo,&p.idInteressado,&p.idPertencente,&p.dataInicio.dia,&p.dataInicio.mes,&p.dataInicio.ano,&p.dataPrevista.dia,&p.dataPrevista.mes,&p.dataPrevista.ano,p.local,&p.status);
-        if(lidos!=12){
+        int lidos=sscanf(linha, "%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%lf;%74[^;];%d",
+                         &p.id,&p.idBrinquedo,&p.idInteressado,&p.idPertencente,&p.dataInicio.dia,&p.dataInicio.mes,&p.dataInicio.ano,&p.dataPrevista.dia,&p.dataPrevista.mes,&p.dataPrevista.ano,&p.valorProposto,p.local,&p.status);
+        if(lidos!=13){
             continue;
         }
         if(!adicionarItem(l,&p)){
@@ -157,10 +157,10 @@ bool gravarProposta(const Lista *l){
     fprintf(f, "id;idBrinquedo;idInteressado;idPertencente;diaInicio;mesInicio;anoInicio;diaPrevista;mesPrevista;anoPrevista;local;status\n");
     const Proposta *v=l->dados;
     for(int i=0;i<l->quantidade;i++){
-        fprintf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%s;%d\n",
+        fprintf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%.2f;%s;%d\n",
                  v[i].id, v[i].idBrinquedo, v[i].idInteressado, v[i].idPertencente, v[i].dataInicio.dia,
                  v[i].dataInicio.mes, v[i].dataInicio.ano, v[i].dataPrevista.dia,
-                 v[i].dataPrevista.mes, v[i].dataPrevista.ano, v[i].local,v[i].status);
+                 v[i].dataPrevista.mes, v[i].dataPrevista.ano, v[i].valorProposto, v[i].local,v[i].status);
     }
     fclose(f);
     return true;
@@ -544,9 +544,9 @@ void manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo) {
 
 bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo) {
     Proposta nova = {0};
-    printf("Para marcar o dia para fazer a negociacao, favor informe;\n");
+    printf("Para fazer proposta, favor informe;\n");
 
-    char id[10], diaInicio[10], mesInicio[10], anoInicio[10], diaPrevista[10], mesPrevista[10], anoPrevista[10];
+    char id[10], diaInicio[10], mesInicio[10], anoInicio[10], diaPrevista[10], mesPrevista[10], anoPrevista[10], valorProposto[20];
     
     if (!lerTexto("Id do brinquedo: ", id, sizeof(id)) ||
         !lerTexto("Data de inicio dia: ", diaInicio, sizeof(diaInicio)) || 
@@ -555,7 +555,8 @@ bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo) {
         !lerTexto("Data prevista para devolucao dia: ", diaPrevista, sizeof(diaPrevista)) || 
         !lerTexto("Data prevista para devolucao mes: ", mesPrevista, sizeof(mesPrevista)) ||
         !lerTexto("Data prevista para devolucao ano: ", anoPrevista, sizeof(anoPrevista)) ||
-        !lerTexto("Local: ", nova.local, sizeof(nova.local))){
+        !lerTexto("Valor proposto(0 para doacao): ", valorProposto, sizeof(valorProposto)) ||
+        !lerTexto("Local troca: ", nova.local, sizeof(nova.local))){
         return false;
     }
 
@@ -577,6 +578,7 @@ bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo) {
     nova.dataPrevista.dia = (int) strtol(diaPrevista, NULL, 10);
     nova.dataPrevista.mes = (int) strtol(mesPrevista, NULL, 10);
     nova.dataPrevista.ano = (int) strtol(anoPrevista, NULL, 10);
+    nova.valorProposto = (double) strtod(valorProposto, NULL);
     nova.status = PENDENTE;
 
     if (!adicionarItem(propostas, &nova)) {
@@ -615,6 +617,12 @@ bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, U
             printf("Dono: %s\n", dono->nomeUsuario);
             printf("Data de inicio: %d/%d/%d\n", proposta.dataInicio.dia, proposta.dataInicio.mes, proposta.dataInicio.ano);
             printf("Data de prevista para devolucao: %d/%d/%d\n", proposta.dataPrevista.dia, proposta.dataPrevista.mes, proposta.dataPrevista.ano);
+            if (proposta.valorProposto > 0) {
+                printf("Valor proposto: %.2f\n", proposta.valorProposto);
+            }
+            else {
+                printf("Doacao\n");
+            }
             printf("Local: %s\n", proposta.local);
             printf("--------------------------------------\n");
             temPropostas = true;
@@ -639,6 +647,12 @@ bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, U
             printf("Interessado: %s\n", interessado->nomeUsuario);
             printf("Data de inicio: %d/%d/%d\n", proposta.dataInicio.dia, proposta.dataInicio.mes, proposta.dataInicio.ano);
             printf("Data de prevista para devolucao: %d/%d/%d\n", proposta.dataPrevista.dia, proposta.dataPrevista.mes, proposta.dataPrevista.ano);
+            if (proposta.valorProposto > 0) {
+                printf("Valor proposto: %.2f\n", proposta.valorProposto);
+            }
+            else {
+                printf("Doacao\n");
+            }
             printf("Local: %s\n", proposta.local);
             printf("--------------------------------------\n");
             temPropostas = true;
@@ -683,16 +697,47 @@ bool gerenciarPropostas(Lista *propostas, Lista *emprestimos){
         novo.dataDevolucao.ano = 0;
         novo.devolvido = false;
         novo.diasAtraso = 0;
-        novo.valorCobranca = 0;
+        novo.valorCobranca = proposta->valorProposto;
 
         if (!adicionarItem(emprestimos, &novo)) {
             printf("Erro de memoria!\n");
             return false;
         }
     }else if(strcmp(decisao, "N")==0){
-        proposta->status = RECUSADA;
-    }
+        printf("Deseja fazer contra-proposta? (S/N): ");
+        if(!lerTexto("", decisao, sizeof(decisao))){
+            return false;
+        }
 
+        if(strcmp(decisao, "N")==0){
+        proposta->status = RECUSADA;
+        return false;
+        }
+
+        else if(strcmp(decisao, "S")==0){
+            printf("informe os novos dados da proposta:\n");
+            Proposta nova = {0};
+            char diaInicio[10], mesInicio[10], anoInicio[10], diaPrevista[10], mesPrevista[10], anoPrevista[10], valorProposto[20];
+            if (!lerTexto("Data de inicio dia: ", diaInicio, sizeof(diaInicio)) || 
+                !lerTexto("Data de inicio mes: ", mesInicio, sizeof(mesInicio)) ||
+                !lerTexto("Data de inicio ano: ", anoInicio, sizeof(anoInicio)) ||
+                !lerTexto("Data prevista para devolucao dia: ", diaPrevista, sizeof(diaPrevista)) || 
+                !lerTexto("Data prevista para devolucao mes: ", mesPrevista, sizeof(mesPrevista)) ||
+                !lerTexto("Data prevista para devolucao ano: ", anoPrevista, sizeof(anoPrevista)) ||
+                !lerTexto("Valor proposto(0 para doacao): ", valorProposto, sizeof(valorProposto)) ||
+                !lerTexto("Local troca: ", nova.local, sizeof(nova.local))){
+                return false;
+            }
+
+            proposta->dataInicio.dia = (int) strtol(diaInicio, NULL, 10);
+            proposta->dataInicio.mes = (int) strtol(mesInicio, NULL, 10);
+            proposta->dataInicio.ano = (int) strtol(anoInicio, NULL, 10);
+            proposta->dataPrevista.dia = (int) strtol(diaPrevista, NULL, 10);
+            proposta->dataPrevista.mes = (int) strtol(mesPrevista, NULL, 10);
+            proposta->dataPrevista.ano = (int) strtol(anoPrevista, NULL, 10);
+            proposta->valorProposto = (double) strtod(valorProposto, NULL);
+        }
+    }
     return true;
 }
 
@@ -768,7 +813,7 @@ bool finalizarEmprestimo(Lista *emprestimos, float preco_atraso){
     emprestimo->dataDevolucao.ano = (int) strtol(ano, NULL, 10);
     emprestimo->devolvido = true;
     emprestimo->diasAtraso = calcularDiasAtraso(emprestimo->dataDevolucao, emprestimo->dataPrevista);
-    emprestimo->valorCobranca = emprestimo->diasAtraso * preco_atraso; // Exemplo de cálculo, pode ser ajustado conforme a regra de negócio
+    emprestimo->valorCobranca += emprestimo->diasAtraso * preco_atraso; // Exemplo de cálculo, pode ser ajustado conforme a regra de negócio
     return true;
 }
 

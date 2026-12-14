@@ -51,6 +51,7 @@ typedef struct{
     int idBrinquedo;
     int idInteressado;
     int idPertencente;
+    double valorProposto;
     char local[75];
     int status;
 }Proposta;
