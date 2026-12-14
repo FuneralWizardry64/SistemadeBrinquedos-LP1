@@ -405,7 +405,7 @@ void exibirBrinquedos(Lista *brinquedos){
     printf("--------------------------------------\n");
 }
 
-bool verDetalhesBrinquedo(Lista *brinquedos){
+bool verDetalhesBrinquedo(Lista *brinquedos){//pode-se transdormar em loop para ver detalhes de varios brinquedos, mas por enquanto vai ser apenas um
     char id_procurado[10];
 
     // digita o id do brinquedo a ser buscado
