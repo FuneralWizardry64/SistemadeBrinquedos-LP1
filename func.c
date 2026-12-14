@@ -180,7 +180,7 @@ bool carregarEmprestimo(Lista *l) {
                            &e.dataInicio.dia, &e.dataInicio.mes, &e.dataInicio.ano,
                            &e.dataPrevista.dia, &e.dataPrevista.mes, &e.dataPrevista.ano,
                            &e.dataDevolucao.dia, &e.dataDevolucao.mes, &e.dataDevolucao.ano,
-                           &e.devolvido, &e.diasAtraso, &e.valorCobranca);
+                           &devolvido, &e.diasAtraso, &e.valorCobranca);
         if (lidos != 14) {
             continue;           
         }
@@ -398,7 +398,8 @@ bool loginUsuario(Lista *usuarios, Usuario *ativo) {
         return false;
     }
 
-    for (int tentativa = 1; tentativa <= 3; tentativa++) {
+    int tentativa;
+    for (tentativa = 1; tentativa <= 3; tentativa++) {
         lerTexto("Senha: ", senha, sizeof(senha));
         if (strcmp(senha, u->senha) == 0) {
             *ativo = *u;
@@ -406,6 +407,7 @@ bool loginUsuario(Lista *usuarios, Usuario *ativo) {
         }
         printf("Senha incorreta! (%d de 3)\n", tentativa);
     }
+    printf("Numero maximo de tentativas atingido. Login falhou.\n");
     return false;
 }
 
@@ -473,10 +475,10 @@ void exibirbrinquedospornome(Lista *brinquedos) {
         printf("Entrada invalida!\n");
         return;
     }
-    if (strcmp(resposta, "N") == 0) {
+    if (strcmp(resposta, "N") == 0 || strcmp(resposta, "n") == 0) {
         return;
     }
-    else if (strcmp(resposta, "S") == 0) {
+    else if (strcmp(resposta, "S") == 0 || strcmp(resposta, "s") == 0) {
         char nome[50];
         if (!lerTexto("Digite o nome do brinquedo que deseja buscar: ", nome, sizeof(nome))) {
             printf("Entrada invalida!\n");
@@ -523,17 +525,16 @@ bool verDetalhesBrinquedo(Lista *brinquedos, Lista *usuarios){//pode-se transdor
     printf("Condicao: %s\n", brinquedo->condicao);
     printf("Foto: %s\n", brinquedo->foto);
     return true;
-    return true;
 }
 
-bool manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo) {
+void manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo) {
     char escolha[2];
     printf("--------------------------------------\n");
     if(!lerTexto("Deseja manifestar interesse nesse brinquedo [S/N]: ", escolha, sizeof(escolha))) {
-        return false;
+        return;
     }
     
-    if(strcmp(escolha, "S") == 0){
+    if(strcmp(escolha, "S") == 0 || strcmp(escolha, "s") == 0) {
         fazerNegociacao(propostas, brinquedos, ativo);
     }
 }
@@ -591,7 +592,7 @@ bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, U
 
     for (int i = 0; i < propostas->quantidade; i++) {
         proposta = v[i];
-        if (proposta.idPertencente == ativo.id && proposta.status == 0) {
+        if ((proposta.idPertencente == ativo.id && proposta.status == 0) || (proposta.idInteressado == ativo.id && proposta.status == 0)) {
             // busca pelo id o brinquedo
             Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, proposta.idBrinquedo);
             if (brinquedo == NULL) {
