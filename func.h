@@ -27,7 +27,7 @@ typedef struct{
     int idUsuario;
     char nome[50];
     char descricao[200];
-    char foto[75];// caminho da foto, nao sei como seria implementar isso
+    char foto[75];
     char condicao[50];
     int situacao;
 }Brinquedo;
@@ -36,7 +36,6 @@ typedef struct{
     int id;
     char nomeUsuario[50];   
     char senha[20];
-    //removido o ids do brinquedo no pai, se quiser saber os brinquedos que cada pai tem, basta buscar no idUsuario de brinquedo
 }Usuario;
 
 typedef struct{
@@ -46,10 +45,12 @@ typedef struct{
 }Data;
 
 typedef struct{
-    Data periodo;
+    Data dataInicio;
+    Data dataPrevista;
     int id;
     int idBrinquedo;
     int idInteressado;
+    int idPertencente;
     char local[75];
     int status;
 }Proposta;
@@ -98,9 +99,10 @@ bool cadastrarBrinquedo(Lista *brinquedos, Usuario ativo);
 Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome);
 int proximoId(const Lista *l);
 void exibirBrinquedos(Lista *brinquedos);
-bool verDetalhesBrinquedo(Lista *brinquedos);
-bool manifestarInteresse(Lista *propostas, Usuario ativo);
-bool fazerNegociacao(Lista *propostas, Usuario ativo);
+bool verDetalhesBrinquedo(Lista *brinquedos, Lista *usuarios);
+bool manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo);
+bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo);
+bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, Usuario ativo);
 void buscarOportunidade(Proposta proposta);
 void gerarCobranca(Emprestimo emprestimo);
 void gerarHistorico(Emprestimo emprestimo);
