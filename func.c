@@ -275,9 +275,7 @@ int proximoId(const Lista *l) {
 }
 //
 
-// Le uma linha, tira o '\n', troca ';' por espaco e descarta o que passar do limite.
-// Devolve false se ficou vazia.
-static bool lerTexto(const char *rotulo, char *dest, size_t tam) {
+bool lerTexto(const char *rotulo, char *dest, size_t tam) {
     printf("%s", rotulo);
     if (fgets(dest, (int)tam, stdin) == NULL) {
         dest[0] = '\0';
@@ -559,6 +557,143 @@ void controlarEmprestimos(Emprestimo emprestimo){
     printf("Essa função ainda não foi feita.");
 }
 
-void gerarTabelaDisponibilidade(Brinquedo brinquedo){
-    printf("Essa função ainda não foi feita.");
+void gerarTabelaDisponibilidade(Lista *disponibilidade, Lista *usuarios, Usuario ativo, int op){
+    Disponibilidade *d = buscarDisponibilidade(disponibilidade, ativo.id);
+    char nome[50];
+    switch (op)
+    {
+        case 1:
+            preencherDisponibilidade(disponibilidade, ativo.id);
+            gravarDisponibilidade(disponibilidade);
+            break;
+        case 2:
+            if (d == NULL) {
+                printf("Sem tabelas\n");
+            } else {
+                exibirTabela(d);
+            }
+            break;
+        case 3: {
+            if (d == NULL) {
+                printf("Sem tabela\n");
+                break;
+            }
+            if (!lerTexto("Digite o nome do outro usuario: ", nome, sizeof(nome))) {
+                break;
+            }
+            Usuario *alvo = buscarUsuarioPorNome(usuarios, nome);
+            if (alvo == NULL) {
+                printf("Usuario nao encontrado.\n");
+                break;
+            }
+            if (alvo->id == ativo.id) {
+                printf("Escolha outro usuario para comparar.\n");
+                break;
+            }
+            Disponibilidade *d2 = buscarDisponibilidade(disponibilidade, alvo->id);
+            if (d2 == NULL) {
+                printf("O usuario possui tabela\n");
+                break;
+            }
+            mostrarInterseccao(d, d2);
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+Disponibilidade *buscarDisponibilidade(Lista *l, int idUsuario){
+    int i;
+    int quant=l->quantidade;
+    Disponibilidade *d=l->dados;
+    for(i=0;i<quant;i++){
+        if(idUsuario==d[i].idUsuario){
+            return &d[i];
+        }
+    }
+    return NULL;
+}
+
+void exibirTabela(Disponibilidade *d){
+    int i;
+    char *dias[7] = {"Seg", "Ter", "Qua", "Qui", "Sex", "Sab", "Dom"};
+    printf("\n        Manha   Tarde   Noite\n");
+    for(i=0;i<7;i++){
+        printf("[%d] %s    %c     %c      %c\n",i+1,dias[i],
+                d->celulas[i][0] ? 'X' : '-',
+                d->celulas[i][1] ? 'X' : '-',
+                d->celulas[i][2] ? 'X' : '-');
+            
+    }
+}
+
+void mostrarInterseccao(const Disponibilidade *a, const Disponibilidade *b){
+    char *dias[7]={"Segunda","Terca","Quarta","Quinta","Sexta","Sabado","Damingo"};
+    char *turnos[3]={"de manha", "a tarde", "a noite"};
+    int i,j;
+    Disponibilidade comum ={0};
+    int total=0;
+    for(i=0;i<7;i++){
+        for(j=0;j<3;j++){
+            comum.celulas[i][j]=a->celulas[i][j] && b->celulas[i][j];
+            if(comum.celulas[i][j]){
+                total++;
+            }
+        }
+    }
+    if(total==0){
+        printf("Nenhum horario em comum\n");
+        return;
+    }
+
+    exibirTabela(&comum);
+    printf("sugestoes:\n");
+    for(int i=0;i<7;i++){
+        for(int j=0;j<3;j++){
+            if(comum.celulas[i][j]){
+                printf("  - %s  %s\n",dias[i],turnos[j]);
+            }
+        }
+    }
+}
+
+void preencherDisponibilidade(Lista *l, int idUsuario){
+    Disponibilidade *d=buscarDisponibilidade(l,idUsuario);
+    if(d==NULL){
+        Disponibilidade nova = {0};
+        nova.id = proximoId(l);
+        nova.idUsuario = idUsuario;
+        if (!adicionarItem(l, &nova)) {
+            printf("Erro de memoria\n");
+            return;
+        }
+        d = buscarDisponibilidade(l, idUsuario);
+    }
+
+    char entrada[16];
+
+    while (true) {
+        exibirTabela(d);
+
+        lerTexto("Dia (1-7, 0 ou Enter para terminar) ", entrada, sizeof(entrada));
+        int dia = atoi(entrada);
+        if (dia == 0) {
+            break;
+        }
+        if (dia < 1 || dia > 7) {
+            printf("Dia invalido.\n");
+            continue;
+        }
+
+        lerTexto("Turno (1=Manha, 2=Tarde, 3=Noite) ", entrada, sizeof(entrada));
+        int turno = atoi(entrada);
+        if (turno < 1 || turno > 3) {
+            printf("Turno invalido.\n");
+            continue;
+        }
+
+        d->celulas[dia - 1][turno - 1] = !d->celulas[dia - 1][turno - 1];
+    }
+
 }
