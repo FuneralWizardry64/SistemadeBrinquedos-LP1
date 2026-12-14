@@ -31,7 +31,7 @@ bool adicionarItem(Lista *l, const void *item){
        l->dados=tmp;
        l->capacidade=novaCap;
     }
-    memcpy((char *)l->dados+l->quantidade *l->tamanho, item, l->tamanho);
+    memcpy((char *)l->dados+((l->quantidade*l->tamanho)*sizeof(char)), item, l->tamanho);
     l->quantidade++;
     return true;
 }
