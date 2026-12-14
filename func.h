@@ -24,16 +24,6 @@
 
 typedef struct{
     int id;
-    int idUsuario;
-    char nome[50];
-    char descricao[200];
-    char foto[75];// caminho da foto, nao sei como seria implementar isso
-    char condicao[50];
-    int situacao;
-}Brinquedo;
-
-typedef struct{
-    int id;
     char nomeUsuario[50];   
     char senha[20];
     //removido o ids do brinquedo no pai, se quiser saber os brinquedos que cada pai tem, basta buscar no idUsuario de brinquedo
@@ -46,10 +36,22 @@ typedef struct{
 }Data;
 
 typedef struct{
-    Data periodo;
+    int id;
+    int idUsuario;
+    char nome[50];
+    char descricao[200];
+    char foto[75];// caminho da foto, nao sei como seria implementar isso
+    char condicao[50];
+    int situacao;
+}Brinquedo;
+
+typedef struct{
+    Data dataInicio;
+    Data dataPrevista;
     int id;
     int idBrinquedo;
     int idInteressado;
+    int idPertencente;
     char local[75];
     int status;
 }Proposta;
@@ -60,7 +62,7 @@ typedef struct{
     Data dataInicio;
     Data dataPrevista;
     Data dataDevolucao;
-    int devolvido;
+    bool devolvido;
     int diasAtraso;
     double valorCobranca;
 }Emprestimo;
@@ -103,7 +105,8 @@ bool manifestarInteresse(Lista *propostas, Usuario ativo);
 bool fazerNegociacao(Lista *propostas, Usuario ativo);
 void buscarOportunidade(Proposta proposta);
 void gerarCobranca(Emprestimo emprestimo);
-void gerarHistorico(Emprestimo emprestimo);
+void exibiridsemprestimos(Lista *propostas, Lista *brinquedos, Lista *emprestimos);
+bool verdetalhesEmprestimo(Lista *emprestimos, Lista *propostas, Lista *brinquedos);
 void controlarEmprestimos(Emprestimo emprestimo);
 void gerarTabelaDisponibilidade(Brinquedo brinquedo);
 

@@ -67,6 +67,7 @@ bool gravarBrinquedo(const Lista *l){
         return false;
     }
 
+    fprintf(f, "id;idUsuario;nome;descricao;foto;condicao;situacao\n");
     const Brinquedo *v=l->dados;
     for(int i=0;i<l->quantidade;i++){
         fprintf(f,"%d;%d;%s;%s;%s;%s;%d\n",
@@ -108,6 +109,7 @@ bool gravarUsuario(const Lista *l){
         return false;
     }
 
+    fprintf(f, "id;nomeUsuario;senha\n");
     const Usuario *v=l->dados;
     for(int i=0;i<l->quantidade;i++){
         fprintf(f,"%d;%s;%s\n",
@@ -127,9 +129,9 @@ bool carregarProposta(Lista *l){
     char linha[512];
     while(fgets(linha,sizeof(linha),f)!=NULL){
         Proposta p= {0};
-        int lidos=sscanf(linha, "%d;%d;%d;%d;%d;%d;%74[^;];%d",
-                         &p.id,&p.idBrinquedo,&p.idInteressado,&p.periodo.dia,&p.periodo.mes,&p.periodo.ano,p.local,&p.status);
-        if(lidos!=8){
+        int lidos=sscanf(linha, "%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%74[^;];%d",
+                         &p.id,&p.idBrinquedo,&p.idInteressado,&p.idPertencente,&p.dataInicio.dia,&p.dataInicio.mes,&p.dataInicio.ano,&p.dataPrevista.dia,&p.dataPrevista.mes,&p.dataPrevista.ano,p.local,&p.status);
+        if(lidos!=12){
             continue;
         }
         if(!adicionarItem(l,&p)){
@@ -148,11 +150,13 @@ bool gravarProposta(const Lista *l){
         return false;
     }
 
+    fprintf(f, "id;idBrinquedo;idInteressado;idPertencente;diaInicio;mesInicio;anoInicio;diaPrevista;mesPrevista;anoPrevista;local;status\n");
     const Proposta *v=l->dados;
     for(int i=0;i<l->quantidade;i++){
-        fprintf(f,"%d;%d;%d;%d;%d;%d;%s;%d\n",
-                 v[i].id, v[i].idBrinquedo, v[i].idInteressado, v[i].periodo.dia,
-                 v[i].periodo.mes, v[i].periodo.ano, v[i].local,v[i].status);
+        fprintf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%s;%d\n",
+                 v[i].id, v[i].idBrinquedo, v[i].idInteressado, v[i].idPertencente, v[i].dataInicio.dia,
+                 v[i].dataInicio.mes, v[i].dataInicio.ano, v[i].dataPrevista.dia,
+                 v[i].dataPrevista.mes, v[i].dataPrevista.ano, v[i].local,v[i].status);
     }
     fclose(f);
     return true;
@@ -168,15 +172,17 @@ bool carregarEmprestimo(Lista *l) {
     char linha[512];
     while (fgets(linha, sizeof(linha), f) != NULL) {
         Emprestimo e = {0};
+        int devolvido;
         int lidos = sscanf(linha, "%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%lf",
                            &e.id, &e.idProposta,
                            &e.dataInicio.dia, &e.dataInicio.mes, &e.dataInicio.ano,
                            &e.dataPrevista.dia, &e.dataPrevista.mes, &e.dataPrevista.ano,
                            &e.dataDevolucao.dia, &e.dataDevolucao.mes, &e.dataDevolucao.ano,
-                           &e.devolvido, &e.diasAtraso, &e.valorCobranca);
+                           &devolvido, &e.diasAtraso, &e.valorCobranca);
         if (lidos != 14) {
             continue;           
         }
+        e.devolvido = (devolvido != 0);
         if (!adicionarItem(l, &e)) {
             fclose(f);
             return false;
@@ -193,6 +199,7 @@ bool gravarEmprestimo(const Lista *l) {
         return false;
     }
 
+    fprintf(f, "id;idProposta;diaInicio;mesInicio;anoInicio;diaPrevista;mesPrevista;anoPrevista;diaDevolucao;mesDevolucao;anoDevolucao;devolvido;diasAtraso;valorCobranca\n");
     const Emprestimo *v = l->dados;
     for (int i = 0; i < l->quantidade; i++) {
         fprintf(f, "%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%.2f\n",
@@ -242,6 +249,7 @@ bool gravarDisponibilidade(const Lista *l) {
         return false;
     }
 
+    fprintf(f, "id;idUsuario;celulas\n");
     const Disponibilidade *v = l->dados;
     for (int i = 0; i < l->quantidade; i++) {
         fprintf(f, "%d;%d;", v[i].id, v[i].idUsuario);
@@ -306,10 +314,30 @@ Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome) {
 }
 
 Brinquedo *buscarBrinquedoPorId(const Lista *brinquedos, int id) {
-    Brinquedo *v = brinquedos->dados;
+    Brinquedo *B = brinquedos->dados;
     for (int i = 0; i < brinquedos->quantidade; i++) {
-        if (v[i].id == id) {
-            return &v[i];
+        if (B[i].id == id) {
+            return &B[i];
+        }
+    }
+    return NULL;
+}
+
+Proposta *buscarPropostaPorId(const Lista *propostas, int id) {
+    Proposta *P = propostas->dados;
+    for (int i = 0; i < propostas->quantidade; i++) {
+        if (P[i].id == id) {
+            return &P[i];
+        }
+    }
+    return NULL;
+}
+
+Emprestimo *buscarEmprestimoPorId(const Lista *emprestimos, int id) {
+    Emprestimo *E = emprestimos->dados;
+    for (int i = 0; i < emprestimos->quantidade; i++) {
+        if (E[i].id == id) {
+            return &E[i];
         }
     }
     return NULL;
@@ -409,7 +437,7 @@ bool verDetalhesBrinquedo(Lista *brinquedos){//pode-se transdormar em loop para 
     char id_procurado[10];
 
     // digita o id do brinquedo a ser buscado
-    if (!lerTexto("Qual brinquedo voce deseja ver os detalhes (digite o id): ", id_procurado, sizeof(int))) {
+    if (!lerTexto("Qual brinquedo voce deseja ver os detalhes (digite o id; digite 0 para voltar): ", id_procurado, sizeof(int))) {
         return false;
     }
     
@@ -428,6 +456,7 @@ bool verDetalhesBrinquedo(Lista *brinquedos){//pode-se transdormar em loop para 
     printf("Descricao: %s\n", brinquedo->descricao);
     printf("Condicao: %s\n", brinquedo->condicao);
     printf("Foto: %s\n", brinquedo->foto);
+    return true;
 }
 
 bool manifestarInteresse(Lista *propostas, Usuario ativo) {
@@ -459,9 +488,9 @@ bool fazerNegociacao(Lista *propostas, Usuario ativo) {
     nova.id = proximoId(propostas);
     nova.idBrinquedo = (int) strtol(id, NULL, 10);
     nova.idInteressado = ativo.id;
-    nova.periodo.dia = (int) strtol(dia, NULL, 10);
-    nova.periodo.mes = (int) strtol(mes, NULL, 10);
-    nova.periodo.ano = (int) strtol(ano, NULL, 10);
+    nova.dataInicio.dia = (int) strtol(dia, NULL, 10);
+    nova.dataInicio.mes = (int) strtol(mes, NULL, 10);
+    nova.dataInicio.ano = (int) strtol(ano, NULL, 10);
 
     if (!adicionarItem(propostas, &nova)) {
         printf("Erro de memoria!\n");
@@ -481,8 +510,74 @@ void gerarCobranca(Emprestimo emprestimo) {
     printf("Essa função ainda não foi feita.");
 }
 
-void gerarHistorico(Emprestimo emprestimo){
-    printf("Essa função ainda não foi feita.");
+void exibiridsemprestimos(Lista *propostas, Lista *brinquedos, Lista *emprestimos){
+    Emprestimo *dados = emprestimos->dados;
+    if (dados == NULL || emprestimos->quantidade == 0) {
+        printf("Nenhum emprestimo encontrado.\n");
+        return;
+    }
+    Emprestimo emprestimo;
+    printf("Lista de Emprestimos feitos\n");
+    printf("--------------------------------------\n");
+    for(int i=0; i<emprestimos->quantidade; i++){
+        emprestimo = dados[i];
+        Proposta *proposta = buscarPropostaPorId(propostas, emprestimo.idProposta);
+        if (proposta == NULL) {
+            printf("Proposta nao encontrada para o emprestimo com id: %d\n", emprestimo.id);
+            continue;
+        }
+        Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, proposta->idBrinquedo);
+        if (brinquedo == NULL) {
+            printf("Brinquedo nao encontrado para o emprestimo com id: %d\n", emprestimo.id);
+            continue;
+        }
+        printf("[%d] %s\n", emprestimo.id ,brinquedo->nome);//nome brinquedo
+    }
+    printf("--------------------------------------\n");
+}
+
+bool verdetalhesEmprestimo(Lista *emprestimos, Lista *propostas, Lista *brinquedos) {
+    char id_procurado[10];
+
+    // digita o id do emprestimo a ser buscado
+    if (!lerTexto("Qual emprestimo voce deseja ver os detalhes (digite o id; digite 0 para voltar): ", id_procurado, sizeof(int))) {
+        return false;
+    }
+    
+    // busca pelo id o emprestimo
+    Emprestimo *emprestimo = buscarEmprestimoPorId(emprestimos, atoi(id_procurado));
+    if (emprestimo == NULL) {
+        printf("Emprestimo nao encontrado.\n");
+        return false;
+    }
+    Proposta *proposta = buscarPropostaPorId(propostas, emprestimo->idProposta);
+    if (proposta == NULL) {
+        printf("Proposta nao encontrada.\n");
+        return false;
+    }
+    Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, proposta->idBrinquedo);
+    if (brinquedo == NULL) {
+        printf("Brinquedo nao encontrado.\n");
+        return false;
+    }
+
+    
+    // exibe as informações
+    printf("--------------------------------------\n");
+    printf("Id: %d\n", emprestimo->id);
+    printf("Id Proposta: %d\n", proposta->id);
+    printf("Id Brinquedo: %d\n", brinquedo->id);
+    printf("Nome Brinquedo: %s\n", brinquedo->nome);
+    printf("  Data Inicio: %02d/%02d/%04d\n", emprestimo->dataInicio.dia, emprestimo->dataInicio.mes, emprestimo->dataInicio.ano);
+    printf("  Data Prevista: %02d/%02d/%04d\n", emprestimo->dataPrevista.dia, emprestimo->dataPrevista.mes, emprestimo->dataPrevista.ano);
+    if  (emprestimo->devolvido) {
+        printf("  Data Devolucao: %02d/%02d/%04d\n", emprestimo->dataDevolucao.dia, emprestimo->dataDevolucao.mes, emprestimo->dataDevolucao.ano);
+    } else {
+        printf("  Data Devolucao: Nao devolvido ainda\n");
+    }
+    printf("  Dias Atraso: %d\n", emprestimo->diasAtraso);
+    printf("  Valor Cobranca: %.2f\n", emprestimo->valorCobranca);//verificar o que será
+    return true;
 }
 
 void controlarEmprestimos(Emprestimo emprestimo){

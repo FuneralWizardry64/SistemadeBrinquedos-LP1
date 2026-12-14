@@ -74,7 +74,7 @@ int main()
                 break;
             case 2:
                 exibirBrinquedos(&brinquedos);
-                verDetalhesBrinquedo(&brinquedos);
+                while(verDetalhesBrinquedo(&brinquedos));
                 manifestarInteresse(&propostas, usuario_ativo);
                 break;
             case 3:
@@ -87,7 +87,8 @@ int main()
                 gerarCobranca(*(Emprestimo *)emprestimos.dados);
                 break;
             case 6:
-                gerarHistorico(*(Emprestimo *)emprestimos.dados);
+                exibiridsemprestimos(&propostas, &brinquedos, &emprestimos);
+                while(verdetalhesEmprestimo(&emprestimos, &propostas, &brinquedos));
                 break;
             case 7:
                 controlarEmprestimos(*(Emprestimo *)emprestimos.dados);
