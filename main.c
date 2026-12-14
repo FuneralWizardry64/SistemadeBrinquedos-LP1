@@ -62,10 +62,10 @@ int main() {
         printf("[1] CADASTRAR BRINQUEDO\n");
         printf("[2] VER BRINQUEDOS\n");
         printf("[3] VER PROPOSTAS\n");
-        printf("[4] BUSCAR OPORTUNIDADE\n");
+        printf("[4] FINALIZAR EMPRESTIMO\n");
         printf("[5] GERAR COBRANCA\n");
         printf("[6] GERAR HISTORICO DE EMPRESTIMOS\n");
-        printf("[7] CONTROLAR EMPRESTIMOS\n");
+        printf("[7] BUSCAR OPORTUNIDADE\n");
         printf("[8] DISPONIBILIDADE DE UM BRINQUEDO\n");
         printf("Selecione uma opcao: ");
         fgets(entrada, sizeof(entrada), stdin);
@@ -94,7 +94,9 @@ int main() {
                 gravarEmprestimo(&emprestimos);
                 break;
             case 4:
-                buscarOportunidade(*(Proposta *)propostas.dados);
+                if(verEmprestimosporUsuario(&propostas, &brinquedos, &emprestimos, usuario_ativo)){
+                    finalizarEmprestimo(&emprestimos);
+                }
                 break;
             case 5:
                 gerarCobranca(*(Emprestimo *)emprestimos.dados);

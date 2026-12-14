@@ -466,6 +466,7 @@ void exibirBrinquedos(Lista *brinquedos){
     }
     printf("--------------------------------------\n");
 }
+
 void exibirbrinquedospornome(Lista *brinquedos) {
     char resposta[4]; 
     fgets(resposta, sizeof(resposta), stdin);
@@ -666,6 +667,61 @@ bool gerenciarPropostas(Lista *propostas, Lista *emprestimos){
     }
 
     return true;
+}
+
+bool verEmprestimosporUsuario(Lista *propostas, Lista *brinquedos, Lista *emprestimos, Usuario ativo){
+    bool temEmprestimosAtivo = false;
+    Emprestimo *dados = emprestimos->dados;
+    if (dados == NULL || emprestimos->quantidade == 0) {
+        printf("Nenhum emprestimo encontrado.\n");
+        return false;
+    }
+    Emprestimo emprestimo;
+    printf("Lista de Emprestimos Ativos\n");
+    printf("--------------------------------------\n");
+    for(int i=0; i<emprestimos->quantidade; i++){
+        emprestimo = dados[i];
+        Proposta *proposta = buscarPropostaPorId(propostas, emprestimo.idProposta);
+        if (proposta == NULL) {
+            printf("Proposta nao encontrada para o emprestimo com id: %d\n", emprestimo.id);
+            continue;
+        }
+
+        printf("%d - %d\n", ativo.id, proposta->idPertencente);
+        printf("%d\n", emprestimo.devolvido);
+        if(ativo.id == proposta->idPertencente && emprestimo.devolvido == 0){
+            Brinquedo *brinquedo = buscarBrinquedoPorId(brinquedos, proposta->idBrinquedo);
+            if (brinquedo == NULL) {
+                printf("Brinquedo nao encontrado para o emprestimo com id: %d\n", emprestimo.id);
+                continue;
+            }
+            printf("[%d] %s\n", emprestimo.id ,brinquedo->nome);//nome brinquedo
+            temEmprestimosAtivo = true;
+        }
+    }
+    
+    if(!temEmprestimosAtivo){
+        printf("Nenhum emprestimo ativo.\n");
+        return false;
+    }
+    printf("--------------------------------------\n");
+    
+    return true;
+}
+
+bool finalizarEmprestimo(Lista *emprestimos){
+    char id_emprestimo_busca[10];
+
+    if(!lerTexto("Qual emprestimo voce deseja finaliza: ", id_emprestimo_busca, sizeof(id_emprestimo_busca))){
+        printf("Erro ao ler texto.\n");
+        return false;
+    }
+
+    Emprestimo *emprestimo = buscarEmprestimoPorId(emprestimos, atoi(id_emprestimo_busca));
+    if (emprestimo == NULL) {
+        printf("Emprestimo nao encontrado.\n");
+        return false;
+    }
 }
 
 void buscarOportunidade(Proposta proposta) {
