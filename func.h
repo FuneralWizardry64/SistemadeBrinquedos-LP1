@@ -5,9 +5,9 @@
 #include <stddef.h>
 
 //situacao brinquedo
-#define DISPONIVEL    1
-#define NEGOCIACAO 2
-#define EMPRESTADO    3
+#define DISPONIVEL  1
+#define NEGOCIACAO  2
+#define EMPRESTADO  3
 
 //status proposta
 #define PENDENTE 0
@@ -97,8 +97,10 @@ bool loginUsuario(Lista *usuarios, Usuario *ativo);
 bool cadastrarBrinquedo(Lista *brinquedos, Usuario ativo);
 Usuario *buscarUsuarioPorNome(const Lista *usuarios, const char *nome);
 int proximoId(const Lista *l);
-void manifestarInteresse(Proposta proposta);
-void fazerNegociacao(Proposta *proposta);
+void exibirBrinquedos(Lista *brinquedos);
+bool verDetalhesBrinquedo(Lista *brinquedos);
+bool manifestarInteresse(Lista *propostas, Usuario ativo);
+bool fazerNegociacao(Lista *propostas, Usuario ativo);
 void buscarOportunidade(Proposta proposta);
 void gerarCobranca(Emprestimo emprestimo);
 void gerarHistorico(Emprestimo emprestimo);
