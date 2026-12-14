@@ -101,7 +101,7 @@ int proximoId(const Lista *l);
 void exibirBrinquedos(Lista *brinquedos);
 void exibirbrinquedospornome(Lista *brinquedos);
 bool verDetalhesBrinquedo(Lista *brinquedos, Lista *usuarios);
-bool manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo);
+void manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo);
 bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo);
 bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, Usuario ativo);
 bool gerenciarPropostas(Lista *propostas, Lista *emprestimos);

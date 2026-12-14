@@ -38,7 +38,7 @@ int main() {
         
         switch (escolha) {
             case 1:
-                ativo = loginUsuario(&usuarios,&usuario_ativo);//loginUsuario agora retorna um inteiro, 0 para sucesso e 1 para falha
+                ativo = loginUsuario(&usuarios,&usuario_ativo);//loginUsuario retorna true se o usuario logar com sucesso, e false caso contrario
                 break;
             case 2:
                 ativo = cadastrarUsuario(&usuarios,&usuario_ativo);
@@ -65,8 +65,7 @@ int main() {
         printf("[4] FINALIZAR EMPRESTIMO\n");
         printf("[5] GERAR COBRANCA\n");
         printf("[6] GERAR HISTORICO DE EMPRESTIMOS\n");
-        printf("[7] BUSCAR OPORTUNIDADE\n");
-        printf("[8] DISPONIBILIDADE DE UM BRINQUEDO\n");
+        printf("[7] DISPONIBILIDADE DE UM BRINQUEDO\n");
         printf("Selecione uma opcao: ");
         fgets(entrada, sizeof(entrada), stdin);
         escolha = atoi(entrada);
@@ -86,7 +85,7 @@ int main() {
                     gravarProposta(&propostas);
                 }
                 break;
-                case 3:
+            case 3:
                 if(verPropostasUsuario(&propostas, &brinquedos, &usuarios, usuario_ativo)){
                     gerenciarPropostas(&propostas, &emprestimos);
                 }
@@ -99,16 +98,13 @@ int main() {
                 }
                 break;
             case 5:
-                gerarCobranca(*(Emprestimo *)emprestimos.dados);
-                break;
-            case 6:
                 exibiridsemprestimos(&propostas, &brinquedos, &emprestimos);
                 while(verdetalhesEmprestimo(&emprestimos, &propostas, &brinquedos));
                 break;
-            case 7:
+            case 6:
                 controlarEmprestimos(*(Emprestimo *)emprestimos.dados);
                 break;
-            case 8:{
+            case 7:{
                 char entradaDisp[16];
                 int opDisponibilidade;
                 do{
