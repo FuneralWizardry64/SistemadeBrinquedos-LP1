@@ -65,7 +65,7 @@ int main() {
         printf("[3] VER PROPOSTAS\n");
         printf("[4] FINALIZAR EMPRESTIMO\n");
         printf("[5] GERAR HISTORICO DE EMPRESTIMOS\n");
-        printf("[6] DISPONIBILIDADE DE UM BRINQUEDO\n");
+        printf("[6] VERIFICAR DISPONIBILIDADE\n");
         printf("Selecione uma opcao: ");
         fgets(entrada, sizeof(entrada), stdin);
         escolha = atoi(entrada);

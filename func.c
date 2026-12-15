@@ -1002,7 +1002,7 @@ void exibirTabela(Disponibilidade *d){
 }
 
 void mostrarInterseccao(const Disponibilidade *a, const Disponibilidade *b){
-    char *dias[7]={"Segunda","Terca","Quarta","Quinta","Sexta","Sabado","Damingo"};
+    char *dias[7]={"Segunda","Terca","Quarta","Quinta","Sexta","Sabado","Domingo"};
     char *turnos[3]={"de manha", "a tarde", "a noite"};
     int i,j;
     Disponibilidade comum ={0};
