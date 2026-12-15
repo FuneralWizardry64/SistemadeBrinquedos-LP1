@@ -5,3 +5,4 @@ id;idUsuario;nome;descricao;foto;condicao;situacao
 4;4;Chuck;Brinquedo;Nao;Talvez;1
 5;8;toy;um brinquedinho de toy story;/fotos/essa.png;novo;1
 6;9;barbie;barbie sereia azul;fotos/foto.png;usada;1
+7;10;toy;um brinquedo velho;toy.png;velho;1

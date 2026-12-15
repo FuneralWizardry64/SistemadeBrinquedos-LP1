@@ -154,7 +154,7 @@ bool gravarProposta(const Lista *l){
         return false;
     }
 
-    fprintf(f, "id;idBrinquedo;idInteressado;idPertencente;diaInicio;mesInicio;anoInicio;diaPrevista;mesPrevista;anoPrevista;local;status\n");
+    fprintf(f, "id;idBrinquedo;idInteressado;idPertencente;diaInicio;mesInicio;anoInicio;diaPrevista;mesPrevista;anoPrevista;valorProposto;local;status\n");
     const Proposta *v=l->dados;
     for(int i=0;i<l->quantidade;i++){
         fprintf(f,"%d;%d;%d;%d;%d;%d;%d;%d;%d;%d;%.2f;%s;%d\n",
@@ -625,7 +625,9 @@ bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, U
             }
             printf("Local: %s\n", proposta.local);
             printf("--------------------------------------\n");
-            temPropostas = true;
+            if (proposta.idInteressado == ativo.id) {
+                temPropostas = true;
+            }
         }
         else if (proposta.idPertencente == ativo.id && proposta.status == 0) {
             // busca pelo id o brinquedo
@@ -655,7 +657,9 @@ bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, U
             }
             printf("Local: %s\n", proposta.local);
             printf("--------------------------------------\n");
-            temPropostas = true;
+            if (proposta.idPertencente == ativo.id) {
+                temPropostas = true;
+            }
         }
 
     }
@@ -666,7 +670,7 @@ bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, U
     return true;
 }
 
-bool gerenciarPropostas(Lista *propostas, Lista *emprestimos){
+bool gerenciarPropostas(Lista *propostas, Lista *emprestimos, Usuario ativo){
     char id_proposta_busca[10];
     char decisao[10];
     
@@ -678,6 +682,10 @@ bool gerenciarPropostas(Lista *propostas, Lista *emprestimos){
     Proposta *proposta = buscarPropostaPorId(propostas, atoi(id_proposta_busca));
     if (proposta == NULL) {
         printf("Proposta nao encontrado.\n");
+        return false;
+    }
+    if(proposta->idPertencente != ativo.id){
+        printf("Voce nao tem permissao para gerenciar essa proposta.\n");
         return false;
     }
     

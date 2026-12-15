@@ -87,7 +87,7 @@ int main() {
                 break;
             case 3:
                 if(verPropostasUsuario(&propostas, &brinquedos, &usuarios, usuario_ativo)){
-                    gerenciarPropostas(&propostas, &emprestimos);
+                    gerenciarPropostas(&propostas, &emprestimos, usuario_ativo);
                 }
                 gravarProposta(&propostas);
                 gravarEmprestimo(&emprestimos);

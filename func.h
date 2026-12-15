@@ -45,12 +45,12 @@ typedef struct{
 }Brinquedo;
 
 typedef struct{
-    Data dataInicio;
-    Data dataPrevista;
     int id;
     int idBrinquedo;
     int idInteressado;
     int idPertencente;
+    Data dataInicio;
+    Data dataPrevista;
     double valorProposto;
     char local[75];
     int status;
@@ -105,7 +105,7 @@ bool verDetalhesBrinquedo(Lista *brinquedos, Lista *usuarios);
 void manifestarInteresse(Lista *propostas, Lista *brinquedos, Usuario ativo);
 bool fazerNegociacao(Lista *propostas, Lista *brinquedos, Usuario ativo);
 bool verPropostasUsuario(Lista *propostas, Lista *brinquedos, Lista *usuarios, Usuario ativo);
-bool gerenciarPropostas(Lista *propostas, Lista *emprestimos);
+bool gerenciarPropostas(Lista *propostas, Lista *emprestimos, Usuario ativo);
 bool verEmprestimosporUsuario(Lista *propostas, Lista *brinquedos, Lista *emprestimos, Usuario ativo);
 bool finalizarEmprestimo(Lista *emprestimos, float preco_atraso);
 void gerarCobranca(Emprestimo emprestimo);

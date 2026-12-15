@@ -1,5 +1,6 @@
 id;idBrinquedo;idInteressado;idPertencente;diaInicio;mesInicio;anoInicio;diaPrevista;mesPrevista;anoPrevista;valorProposto;local;status
-1;1;2;1;10;10;2026;17;10;2026;0;Praca central;1
-2;2;3;4;2;11;2026;9;11;2026;0;Biblioteca municipal;0
-3;4;5;4;12;12;2026;19;12;2026;0;Praca do bairro;0
-4;3;8;5;14;12;2026;25;12;2026;0;Sebrae;1
+1;1;2;1;10;10;2026;17;10;2026;0.00;Praca central;1
+2;2;3;4;2;11;2026;9;11;2026;0.00;Biblioteca municipal;0
+3;4;5;4;12;12;2026;19;12;2026;0.00;Praca do bairro;0
+4;3;8;5;14;12;2026;25;12;2026;0.00;Sebrae;1
+15;5;10;8;14;12;2026;25;12;2026;10.00;CCET;1
